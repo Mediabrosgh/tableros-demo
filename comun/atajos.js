@@ -6,7 +6,7 @@
   const st = document.createElement('style');
   st.textContent = 'body.limpio .demo,body.limpio .pie,body.limpio .ej{display:none!important}#atajos-ayuda{position:fixed;right:24px;bottom:24px;z-index:9999;background:rgba(10,14,22,.92);color:#fff;font:600 15px/1.7 Inter,system-ui,sans-serif;padding:18px 22px;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s}#atajos-ayuda.ver{opacity:1}#atajos-ayuda b{display:inline-block;min-width:26px;color:#7CC4FF}';
   document.head.appendChild(st);
-  const T = [['C', 'conexiones', 'conexiones'], ['M', 'menu', 'recorrido del menú'], ['S', 'simular', 'simulador'], ['P', 'preguntar', 'pregunta a la IA'], ['N', 'noche', 'modo noche'], ['T', 'tocar', 'tocar la alerta']];
+  const T = [['C', 'conexiones', 'conexiones'], ['M', 'menu', 'recorrido del menú'], ['S', 'simular', 'simulador'], ['P', 'preguntar', 'pregunta a la IA'], ['N', 'noche', 'modo noche'], ['T', 'tocar', 'tocar la alerta'], ['E', 'entrar', 'módulos que entran'], ['X', 'salir', 'módulos que se van']];
   const ay = document.createElement('div'); ay.id = 'atajos-ayuda';
   addEventListener('DOMContentLoaded', () => {
     ay.innerHTML = T.filter((x) => d()[x[1]]).map((x) => `<b>${x[0]}</b>${x[2]}`).concat(['<b>L</b>ocultar etiquetas de demo', '<b>F</b>pantalla completa', '<b>?</b>esta ayuda']).join('<br>');
@@ -22,6 +22,8 @@
     else if (k === 'p' && D.preguntar) { const r = document.getElementById('resp'); r && r.classList.contains('ver') ? D.cerrar() : D.preguntar(); }
     else if (k === 'n' && D.noche) D.noche();
     else if (k === 't' && D.tocar) D.tocar();
+    else if (k === 'e' && D.entrar) D.entrar();
+    else if (k === 'x' && D.salir) D.salir();
     else if (k === 'l') document.body.classList.toggle('limpio', (limpio = !limpio));
     else if (k === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     else if (k === '?' || k === 'h') ay.classList.toggle('ver');
