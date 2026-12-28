@@ -70,7 +70,7 @@ h2{font-size:19px;font-weight:800;letter-spacing:-.4px}
 #feed{position:absolute;left:24px;right:24px;top:150px;height:162px;overflow:hidden}
 .ld{position:absolute;left:0;right:0;top:0;height:48px;display:flex;align-items:center;gap:12px;padding:0 12px;border-radius:14px;will-change:transform,opacity}
 .ld.nuevo{background:rgba(34,229,139,.09);box-shadow:inset 0 0 0 1px rgba(34,229,139,.28)}
-.ld .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:900 11px Inter;color:#060A12;flex:none}
+.ld .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#fff;flex:none;box-shadow:0 4px 10px -4px rgba(0,0,0,.5)}.ld .ic img,.cp .lg img{width:20px;height:20px;object-fit:contain}
 .ld .q{flex:1;min-width:0}.ld .q b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ld .q small{display:block;font-size:12px;color:var(--mu);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ld .h{font:500 11px Mono;color:var(--mu);white-space:nowrap}
 .canales{position:absolute;left:24px;right:24px;bottom:22px}
@@ -135,7 +135,7 @@ h2{font-size:19px;font-weight:800;letter-spacing:-.4px}
 #z-camp{left:1404px;top:602px;width:484px;height:452px;padding:22px 24px}
 .cp{margin-top:9px}
 .cp .top{display:flex;align-items:center;gap:10px}
-.cp .lg{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:900 11px Inter;color:#060A12;flex:none}
+.cp .lg{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#fff;flex:none;box-shadow:0 4px 10px -4px rgba(0,0,0,.5)}
 .cp .q{flex:1;min-width:0}.cp .q b{display:block;font-size:14px;font-weight:800;white-space:nowrap}.cp .q small{display:block;font:500 10.5px Mono;color:var(--mu);white-space:nowrap}
 .cp .r{text-align:right}.cp .r b{display:block;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
 .cp .b{height:8px;border-radius:4px;background:rgba(255,255,255,.06);margin:8px 0 0 40px;overflow:hidden}.cp .b i{display:block;height:100%;border-radius:4px}
@@ -206,13 +206,13 @@ h2{font-size:19px;font-weight:800;letter-spacing:-.4px}
   const T0 = performance.now(), ahora = () => (performance.now() - T0) / 1000;
   const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
   const fmt = (n, d = 0) => n.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const CAN = { g: ['Google Ads', '#3D8BFF', 'G'], m: ['Meta Ads', '#A78BFA', 'M'], li: ['LinkedIn', '#22D3EE', 'in'], seo: ['Web / SEO', '#F472B6', 'W'], wa: ['WhatsApp', '#FFB547', 'WA'] };
+  const CAN = { g: ['Google Ads', '#3D8BFF', 'G', 'img/google-ads.svg'], m: ['Meta Ads', '#A78BFA', 'M', 'img/meta.svg'], li: ['LinkedIn', '#22D3EE', 'in', 'img/linkedin-cuadro.svg'], seo: ['SEO', '#F472B6', 'W', 'img/google.svg'], wa: ['WhatsApp', '#25D366', 'WA', 'img/whatsapp.svg'] };
 
   // ---------- ticker estilo bolsa ----------
   const TK = [['Leads hoy', '<span id="tk-l">47</span>', '▲ 12 %', 1], ['Cotizado hoy', 'USD 86.300', '▲ 9 %', 1], ['Ganado diciembre', '<span id="tk-g">USD 286 mil</span>', '▲ 18 %', 1], ['Costo por lead', 'USD 21,30', '▼ 6,2 %', 1],
     ['Tasa de cierre', '31 %', '▲ 4 pts', 1], ['Lead → reunión', '15,7 %', '▼ 2,1 pts', 0], ['Ciclo de venta', '34 días', '▼ 3 días', 1], ['Retorno de la pauta', '17,1x', '▲ 2,4', 1],
-    ['Respuesta al lead', '3 h 40 min', '▲ 1 h', 0], ['Google Ads', '214 leads', '▲ 22 %', 1], ['Meta Ads', '268 leads', '▲ 31 %', 1], ['LinkedIn', '46 leads', '▼ 4 %', 0]];
-  const tkHTML = TK.map(([a, b, c, ok]) => `<div class="tk"><small>${a}</small><b>${b}</b><span class="${ok ? 'u' : 'n'}">${c}</span></div>`).join('');
+    ['Respuesta al lead', '3 h 40 min', '▲ 1 h', 0], ['@img/google-ads.svg Google Ads', '214 leads', '▲ 22 %', 1], ['@img/meta.svg Meta Ads', '268 leads', '▲ 31 %', 1], ['@img/whatsapp.svg WhatsApp', '31 consultas', '▲ 14 %', 1], ['@img/linkedin-cuadro.svg LinkedIn', '46 leads', '▼ 4 %', 0]];
+  const tkHTML = TK.map(([a, b, c, ok]) => `<div class="tk">${a[0] === '@' ? `<img src="${a.slice(1).split(' ')[0]}" alt="" style="width:20px;height:20px;object-fit:contain">` : ''}<small>${a[0] === '@' ? a.split(' ').slice(1).join(' ') : a}</small><b>${b}</b><span class="${ok ? 'u' : 'n'}">${c}</span></div>`).join('');
   $('#tk').innerHTML = tkHTML + tkHTML.replace(/id="[^"]+"/g, '');
   let tkW = 0; document.fonts.ready.then(() => { tkW = $('#tk').scrollWidth / 2; });
 
@@ -224,10 +224,10 @@ h2{font-size:19px;font-weight:800;letter-spacing:-.4px}
   const BASE = { g: 16, m: 13, li: 3, seo: 8, wa: 4 };
   const T_F = 2.6, P_F = 3.8; let llegadas = []; for (let k = 0; k < 60; k++) llegadas.push(T_F + k * P_F);
   const feedEl = $('#feed'); let feedN = -1;
-  const ldHTML = ([e, q, c], h, nuevo) => `<div class="ld${nuevo ? ' nuevo' : ''}"><span class="ic" style="background:${CAN[c][1]}">${CAN[c][2]}</span><div class="q"><b>${e}</b><small>${q}</small></div><span class="h">${h || CAN[c][0]}</span></div>`;
+  const ldHTML = ([e, q, c], h, nuevo) => `<div class="ld${nuevo ? ' nuevo' : ''}"><span class="ic"><img src="${CAN[c][3]}" alt=""></span><div class="q"><b>${e}</b><small>${q}</small></div><span class="h">${h || CAN[c][0]}</span></div>`;
   const ley = $('#ley'), barra = $('#barra');
   barra.innerHTML = Object.keys(CAN).map((c) => `<i id="br-${c}" style="width:0;background:${CAN[c][1]}"></i>`).join('');
-  ley.innerHTML = Object.keys(CAN).map((c) => `<span><i style="background:${CAN[c][1]}"></i>${CAN[c][0]} <b id="lg-${c}">0</b></span>`).join('');
+  ley.innerHTML = Object.keys(CAN).map((c) => `<span><i style="background:${CAN[c][1]}"></i><img src="${CAN[c][3]}" alt="" style="width:14px;height:14px;object-fit:contain">${CAN[c][0]} <b id="lg-${c}">0</b></span>`).join('');
   function feed(t, k) {
     const n = llegadas.filter((a) => a <= t).length;
     if (n !== feedN) {
@@ -339,8 +339,8 @@ h2{font-size:19px;font-weight:800;letter-spacing:-.4px}
 
   // ---------- campañas ----------
   const CMP = [['g', 'Google Ads · Búsqueda', 'USD 4.800 · 214 leads', 132, '27,5x'], ['m', 'Meta Ads · Formulario', 'USD 3.600 · 268 leads', 61, '16,9x'],
-    ['seo', 'Web / SEO · Orgánico', 'contenido · 84 leads', 93, 'orgánico'], ['li', 'LinkedIn · Gerentes de planta', 'USD 2.900 · 46 leads', 0, 'en negociación']];
-  $('#camps').innerHTML = CMP.map(([c, n, s, v, r], i) => `<div class="cp"><div class="top"><span class="lg" style="background:${CAN[c][1]}">${CAN[c][2]}</span><div class="q"><b>${n}</b><small>${s}</small></div>
+    ['seo', 'SEO · Google orgánico', 'contenido · 84 leads', 93, 'orgánico'], ['li', 'LinkedIn · Gerentes de planta', 'USD 2.900 · 46 leads', 0, 'en negociación']];
+  $('#camps').innerHTML = CMP.map(([c, n, s, v, r], i) => `<div class="cp"><div class="top"><span class="lg"><img src="${CAN[c][3]}" alt=""></span><div class="q"><b>${n}</b><small>${s}</small></div>
     <div class="r"><b id="cv-${i}">${v ? 'USD 0 mil' : 'USD 0'}</b><span class="var ${v ? 'up' : ''}" style="${v ? '' : 'background:var(--amb-l);color:var(--amb)'}">${r}</span></div></div><div class="b"><i id="cb-${i}" style="width:0;background:${CAN[c][1]}"></i></div></div>`).join('');
   function campanas(k) { CMP.forEach(([, , , v], i) => { const kk = ease(k * 1.3 - i * .1); $('#cb-' + i).style.width = (v / 132 * 100 * kk) + '%'; $('#cv-' + i).textContent = v ? 'USD ' + fmt(Math.round(v * kk)) + ' mil' : 'USD 0'; }); }
 
@@ -378,6 +378,6 @@ h2{font-size:19px;font-weight:800;letter-spacing:-.4px}
 })();
 </script>
 <script src="../comun/conexiones.js"></script><script src="../comun/atajos.js"></script><script src="../comun/entrada.js"></script>
-<script>Conexiones.montar({fuentes:[['Google Ads','mercado'],['Meta Ads','personas'],['CRM de ventas','erp'],['WhatsApp de clientes','chat'],['Facturación','factura']],centro:'pulso',color:'#22E58B',color2:'#3D8BFF',tema:'oscuro'});</script>
+<script>Conexiones.montar({fuentes:[['Google Ads','img/google-ads.svg'],['Meta Ads','img/meta.svg'],['LinkedIn Ads','img/linkedin-cuadro.svg'],['WhatsApp de clientes','img/whatsapp.svg'],['CRM y facturación','erp']],centro:'pulso',color:'#22E58B',color2:'#3D8BFF',tema:'oscuro'});</script>
 <script>Entrada.montar({primero:['z-cab','z-ticker']})</script>
 </body></html>

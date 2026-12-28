@@ -25,7 +25,7 @@
     alerta: '<path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 004 0"/>',
     ia: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
   };
-  const ic = (k, c) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k] || ICO.erp}</svg>`;
+  const ic = (k, c) => /\.(svg|png)$/.test(k) ? `<img src="${k}" alt="" style="width:24px;height:24px;object-fit:contain">` : `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICO[k] || ICO.erp}</svg>`;
   window.Conexiones = {
     montar(o) {
       const L = document.getElementById('lienzo'); const oscuro = o.tema !== 'claro'; const C = o.color || '#5B4CF0';
@@ -38,7 +38,7 @@
       let h = `<div style="position:absolute;left:36px;top:28px;font-size:26px;font-weight:900;letter-spacing:-.8px">Conectado a tus sistemas</div>
         <div style="position:absolute;right:36px;top:34px;font:500 13px Mono, monospace;letter-spacing:1.6px;color:${mu};text-transform:uppercase">● en tiempo real</div>
         <svg viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%"><g id="cx-lin"></g><g id="cx-pt"></g></svg>`;
-      F.forEach(([n, k], i) => { h += `<div style="position:absolute;left:36px;top:${fy(i) - 30}px;width:300px;height:60px;border-radius:18px;background:${caja};border:1px solid ${borde};display:flex;align-items:center;gap:12px;padding:0 16px;font-size:17px;font-weight:800;box-shadow:0 10px 24px -14px rgba(0,0,0,.35)"><span style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:${C}22">${ic(k, C)}</span>${n}</div>`; });
+      F.forEach(([n, k], i) => { h += `<div style="position:absolute;left:36px;top:${fy(i) - 30}px;width:300px;height:60px;border-radius:18px;background:${caja};border:1px solid ${borde};display:flex;align-items:center;gap:12px;padding:0 16px;font-size:17px;font-weight:800;box-shadow:0 10px 24px -14px rgba(0,0,0,.35)"><span style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:${/\.(svg|png)$/.test(k) ? '#fff' : C + '22'}">${ic(k, C)}</span>${n}</div>`; });
       h += `<div style="position:absolute;left:${W / 2 - 120}px;top:${H / 2 - 70}px;width:240px;height:140px;border-radius:28px;background:linear-gradient(135deg,${C},${o.color2 || C});display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;box-shadow:0 30px 60px -20px ${C}99"><div style="font-size:34px;font-weight:900;letter-spacing:-1.4px">${o.centro}</div><div style="font-size:13px;font-weight:700;opacity:.85;margin-top:4px">tu dashboard</div></div>`;
       S.forEach((n, i) => { h += `<div style="position:absolute;right:36px;top:${sy(i) - 30}px;width:250px;height:60px;border-radius:18px;background:${caja};border:1px solid ${borde};display:flex;align-items:center;gap:12px;padding:0 16px;font-size:17px;font-weight:800"><span style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:${C}22">${ic(SI[i], C)}</span>${n}</div>`; });
       el.innerHTML = h; L.appendChild(el);
