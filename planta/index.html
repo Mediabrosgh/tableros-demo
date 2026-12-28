@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ritmo · Planta en vivo · Plásticos del Litoral (demo)</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-900-normal.woff2);font-weight:900}
+@font-face{font-family:Mono;src:url(fonts/jbmono-500.woff2)}
+:root{
+  --am:#FACC15; --am2:#FDE047; --cy:#22D3EE; --ok:#34D399; --warn:#FB923C; --bad:#F43F5E;
+  --tx:#F3F5F8; --tx2:#C5CBD5; --mu:#8A93A3; --line:rgba(255,255,255,.10);
+  --marco:rgba(8,10,14,.58); --s1:rgba(255,255,255,.055); --s2:rgba(255,255,255,.08); --s3:rgba(255,255,255,.13);
+  --sh:inset 0 1px 0 rgba(255,255,255,.08),0 26px 50px -28px rgba(0,0,0,.85);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;background:#07090C}
+#wrap{position:fixed;inset:0;overflow:hidden;background:linear-gradient(rgba(6,8,11,.58),rgba(5,6,9,.80)),url(img/fabrica-fondo.jpg) center/cover}
+#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.zona{position:absolute;border-radius:26px;background:var(--s1);border:1px solid var(--line);box-shadow:var(--sh);backdrop-filter:blur(30px) saturate(130%);-webkit-backdrop-filter:blur(30px) saturate(130%);transition:opacity .45s,filter .45s,border-color .6s}
+#lienzo.con-foco .zona:not(.foco){opacity:.3;filter:blur(2px) saturate(.5)}
+.mono{font-family:Mono}
+.rot{font:500 11px Mono;letter-spacing:1.6px;text-transform:uppercase;color:var(--mu)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;background:var(--s2);font-size:12.5px;font-weight:700;color:var(--tx2);white-space:nowrap;border:1px solid var(--line)}
+.chip .d{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-bad{color:var(--bad)}.c-am{color:#111;background:var(--am);border-color:transparent}
+h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.cab{display:flex;align-items:center;gap:8px}.cab .der{margin-left:auto;display:flex;gap:6px;align-items:center}
+.sk>*{transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.sk.cargando>*{opacity:0;transform:translateY(8px)}
+.sk::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s;background:linear-gradient(100deg,rgba(255,255,255,.02) 30%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.02) 70%);background-size:300% 100%}
+.sk.cargando::after{opacity:1;animation:brillo 1.3s linear infinite}
+@keyframes brillo{from{background-position:100% 0}to{background-position:-60% 0}}
+/* barra */
+#z-barra{z-index:50;left:16px;top:16px;width:1888px;height:72px;border-radius:22px;background:var(--marco);display:flex;align-items:center;padding:0 14px 0 18px;gap:14px}
+.logo{display:flex;align-items:center;gap:10px}.logo b{font-size:23px;font-weight:900;letter-spacing:-1px}
+.planta-sel{display:flex;align-items:center;gap:9px;height:44px;padding:0 14px;border-radius:14px;background:var(--s2);border:1px solid var(--line);margin-left:8px}
+.planta-sel{white-space:nowrap}.planta-sel b{font-size:13.5px;font-weight:800;display:block;line-height:1.1}.planta-sel span{font-size:11px;color:var(--mu);font-weight:600}
+.nav{display:flex;gap:4px;margin-left:14px}
+.nav span{white-space:nowrap;height:40px;padding:0 14px;border-radius:12px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--tx2)}
+.nav span.on{background:rgba(255,255,255,.95);color:#0B0D10}
+.nav span .n{font:500 11px Mono;background:var(--bad);color:#fff;border-radius:8px;padding:2px 6px}
+.turno{white-space:nowrap;margin-left:auto;display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 14px;border-radius:14px;background:var(--s2);border:1px solid var(--line);font-size:13px;font-weight:700}
+.turno .bar{width:90px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.turno .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--am))}
+.turno .h{font:500 12.5px Mono;background:rgba(0,0,0,.35);padding:7px 10px;border-radius:10px}
+.preg{width:330px;height:44px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;font-size:13.5px;color:var(--mu);font-weight:600;position:relative;cursor:pointer}
+.preg .ia{margin-left:auto;height:32px;padding:0 12px;border-radius:10px;background:linear-gradient(120deg,var(--am),#F59E0B);color:#111;font:900 12px Inter;display:flex;align-items:center;white-space:nowrap}
+.preg .txt{white-space:nowrap;overflow:hidden;color:var(--tx)}
+.cursor{display:inline-block;width:2px;height:16px;background:currentColor;vertical-align:-3px;margin-left:1px}
+#resp{position:absolute;right:0;top:54px;width:460px;border-radius:20px;padding:16px 18px;background:rgba(16,19,24,.97);border:1px solid rgba(250,204,21,.35);box-shadow:0 30px 60px -20px rgba(0,0,0,.8);font-size:14.5px;line-height:1.46;font-weight:600;color:var(--tx);opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);z-index:30;pointer-events:none}
+#resp.ver{opacity:1;transform:none}
+#resp .q{font-size:12px;color:var(--am);margin-bottom:8px;font-weight:800}
+#resp b{color:var(--am)}
+.usr{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#9CA3AF,#4B5563);display:grid;place-items:center;font:800 13px Inter;border:2px solid rgba(255,255,255,.2)}
+.demo{font:500 11px Mono;letter-spacing:1.4px;background:var(--am);color:#111;padding:0 11px;height:30px;border-radius:9px;display:flex;align-items:center}
+/* planta */
+#z-planta{left:16px;top:104px;width:1248px;height:600px;overflow:hidden;padding:0;background:#141619}
+#z-planta .img{position:absolute;inset:0;overflow:hidden;border-radius:26px}
+#z-planta .img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:50% 40%}
+#z-planta .vel{position:absolute;inset:0;border-radius:26px;background:linear-gradient(90deg,rgba(10,12,16,.82) 0%,rgba(10,12,16,.35) 28%,transparent 45%),linear-gradient(0deg,rgba(10,12,16,.55),transparent 30%)}
+.p-tit{position:absolute;left:30px;top:28px}
+.p-tit h1{font-size:46px;font-weight:900;letter-spacing:-2px;line-height:1}
+.p-tit h1 em{font-style:normal;color:var(--am)}
+.p-tit .sub{display:flex;gap:8px;margin-top:14px}
+.oee{position:absolute;left:30px;bottom:28px;width:400px;border-radius:22px;padding:18px 20px;background:rgba(12,14,18,.66);backdrop-filter:blur(18px);border:1px solid var(--line)}
+.oee .row{display:flex;align-items:center;gap:16px}
+.anillo{width:110px;height:110px;position:relative;flex:none}
+.anillo svg{width:110px;height:110px;transform:rotate(-90deg)}
+.anillo b{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:900;letter-spacing:-1.2px;font-variant-numeric:tabular-nums}
+.anillo b em{font-style:normal;font-size:13px;color:var(--mu)}
+.drc div{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--tx2);margin:6px 0}
+.drc div{white-space:nowrap}.drc div span{width:98px}.drc i{display:block;width:84px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.drc i u{display:block;height:100%;background:var(--cy)}
+.drc b{font:500 12px Mono;color:var(--tx);margin-left:8px}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.pin .lab{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;border-radius:99px;background:rgba(12,14,18,.78);backdrop-filter:blur(12px);border:1px solid var(--line);font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 10px 24px -10px rgba(0,0,0,.8)}
+.pin .lab .d{width:9px;height:9px;border-radius:50%}
+.pin .lab small{font:500 11px Mono;color:var(--mu)}
+.pin .tallo{width:1.5px;height:34px;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0))}
+.pin .base{width:14px;height:14px;border-radius:50%;margin-top:-7px;position:relative}
+.pin .base::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid currentColor;opacity:.5}
+.pin.bad .lab{border-color:rgba(244,63,94,.6);background:rgba(60,10,22,.8)}
+/* máquina */
+#z-maq{left:1280px;top:104px;width:624px;height:600px;padding:22px 24px;overflow:hidden}
+.mq-foto{position:absolute;right:-30px;top:44px;width:390px;height:244px;-webkit-mask-image:radial-gradient(ellipse 60% 60% at 55% 50%,#000 55%,transparent 75%);mask-image:radial-gradient(ellipse 60% 60% at 55% 50%,#000 55%,transparent 75%)}
+.mq-foto img{width:100%;height:100%;object-fit:cover}
+.mq-n{font-size:40px;font-weight:900;letter-spacing:-1.6px;margin-top:18px;line-height:1}
+.mq-s{font-size:13.5px;color:var(--mu);font-weight:700;margin-top:8px;max-width:250px;line-height:1.4}
+.mq-ch{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap;max-width:260px}
+.sens{position:absolute;left:24px;right:24px;top:262px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sen{border-radius:16px;background:var(--s2);border:1px solid var(--line);padding:12px 12px 10px}
+.sen small{display:block;font-size:11.5px;font-weight:700;color:var(--mu)}
+.sen b{display:block;font-size:24px;font-weight:900;letter-spacing:-.8px;margin-top:4px;font-variant-numeric:tabular-nums}
+.sen b em{font-style:normal;font-size:12px;color:var(--mu);margin-left:2px;letter-spacing:0}
+.sen .ref{font:500 10.5px Mono;color:var(--mu);margin-top:2px}
+.sen.mal{background:rgba(244,63,94,.12);border-color:rgba(244,63,94,.45)}.sen.mal b{color:#FDA4AF}
+.sen svg{display:block;width:100%;height:22px;margin-top:4px}
+.pred{position:absolute;left:24px;right:24px;bottom:22px;border-radius:20px;padding:16px 18px;overflow:hidden;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(250,204,21,.32),transparent 55%),radial-gradient(100% 140% at 100% 100%,rgba(244,63,94,.30),transparent 60%),rgba(255,255,255,.05);border:1px solid rgba(250,204,21,.4);transition:background .9s,border-color .9s}
+.pred.ok{background:radial-gradient(120% 140% at 0% 0%,rgba(52,211,153,.32),transparent 55%),radial-gradient(100% 140% at 100% 100%,rgba(34,211,238,.26),transparent 60%),rgba(255,255,255,.05);border-color:rgba(52,211,153,.5)}
+.pred .t{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--am)}
+.pred.ok .t{color:var(--ok)}
+.pred .g{display:flex;align-items:flex-end;gap:16px;margin-top:6px}
+.pred .n{font-size:50px;font-weight:900;letter-spacing:-3px;line-height:.9;font-variant-numeric:tabular-nums}
+.pred .n em{font-style:normal;font-size:20px;letter-spacing:0;margin-left:3px;color:var(--tx2)}
+.pred p{font-size:13.5px;line-height:1.42;font-weight:600;color:var(--tx2);flex:1;padding-bottom:4px}
+.pred p b{color:var(--tx)}
+.pred button{margin-top:12px;width:100%;height:46px;border:0;border-radius:14px;background:var(--am);color:#111;font:900 14.5px Inter;cursor:pointer}
+.pred.ok button{background:var(--ok)}
+/* bloques de abajo */
+#z-prod{left:16px;top:720px;width:640px;height:344px;padding:20px 22px}
+.big{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+.big b{font-size:48px;font-weight:900;letter-spacing:-2.2px;font-variant-numeric:tabular-nums}
+.big span{font:500 15px Mono;color:var(--mu)}
+.proy{display:flex;gap:8px;margin-top:6px}
+#barras{position:absolute;left:22px;right:22px;bottom:44px;height:150px;display:flex;align-items:flex-end;gap:8px}
+#barras .col{flex:1;position:relative;height:100%;display:flex;align-items:flex-end}
+#barras .col i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,var(--cy),rgba(34,211,238,.25))}
+#barras .col.proy i{background:repeating-linear-gradient(135deg,rgba(250,204,21,.55) 0 5px,rgba(250,204,21,.15) 5px 10px)}
+#barras .col.bajo i{background:linear-gradient(180deg,var(--warn),rgba(251,146,60,.25))}
+.meta{position:absolute;left:22px;right:22px;border-top:1.5px dashed rgba(250,204,21,.8);bottom:173px;z-index:2}
+.meta span{position:absolute;right:0;top:-24px;background:rgba(12,14,18,.8);padding:2px 6px;border-radius:6px;font:500 11px Mono;color:var(--am)}
+.horas{position:absolute;left:22px;right:22px;bottom:18px;display:flex;gap:8px}.horas span{flex:1;text-align:center;font:500 11px Mono;color:var(--mu)}
+#z-par{left:668px;top:720px;width:420px;height:344px;padding:20px 22px}
+.par{margin-top:14px}
+.par div{display:grid;grid-template-columns:130px 1fr 52px;gap:12px;align-items:center;margin:11px 0;font-size:13px;font-weight:700;color:var(--tx2)}
+.par i{display:block;height:24px;border-radius:7px;background:rgba(255,255,255,.07);overflow:hidden}.par i u{display:block;height:100%;border-radius:7px}
+.par b{font:500 12.5px Mono;color:var(--tx);text-align:right}
+.ia-nota{margin-top:10px;border-radius:14px;padding:10px 12px;background:rgba(250,204,21,.09);border:1px solid rgba(250,204,21,.25);font-size:12.5px;line-height:1.4;font-weight:600;color:var(--tx2)}
+.ia-nota b{color:var(--am)}
+#z-ped{left:1100px;top:720px;width:420px;height:344px;padding:20px 22px}
+.ped{display:flex;gap:12px;align-items:center;padding:10px 0}.ped+.ped{border-top:1px solid var(--line)}
+.ped .th{width:58px;height:58px;border-radius:14px;overflow:hidden;flex:none;background:#1B1E23}
+.ped .th img{width:100%;height:100%;object-fit:cover}
+.ped .q{flex:1;min-width:0}.ped b{display:block;font-size:14px;font-weight:800}.ped small{display:block;font:500 11px Mono;color:var(--mu);margin-top:3px}
+.ped .pr{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:7px;overflow:hidden}.ped .pr i{display:block;height:100%;border-radius:3px}
+#z-ind{left:1532px;top:720px;width:372px;height:344px;padding:20px 22px}
+.ind{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ind div{border-radius:16px;background:var(--s2);border:1px solid var(--line);padding:12px 13px;height:128px;position:relative}
+.ind small{display:block;font-size:11.5px;font-weight:700;color:var(--mu);line-height:1.25}
+.ind b{display:block;font-size:28px;font-weight:900;letter-spacing:-1px;margin-top:6px;font-variant-numeric:tabular-nums}
+.ind b em{font-style:normal;font-size:12px;color:var(--mu);margin-left:2px}
+.var{display:inline-flex;height:21px;padding:0 7px;border-radius:99px;font-size:11px;font-weight:800;align-items:center;margin-top:6px}
+.var.up{background:rgba(52,211,153,.14);color:var(--ok)}.var.dn{background:rgba(244,63,94,.14);color:#FB7185}
+.pie{position:absolute;left:22px;top:1066px;font-size:10px;color:rgba(255,255,255,.5);font-weight:600}
+</style></head><body>
+<main id="wrap"><div id="lienzo">
+ <header class="zona" id="z-barra">
+  <div class="logo"><svg width="38" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="11" fill="#FACC15"/><rect x="9" y="20" width="4.5" height="9" rx="2.2" fill="#111"/><rect x="16.7" y="14" width="4.5" height="15" rx="2.2" fill="#111"/><rect x="24.4" y="9" width="4.5" height="20" rx="2.2" fill="#111"/><circle cx="26.6" cy="9" r="0" fill="#111"/></svg><b>ritmo</b></div>
+  <div class="planta-sel"><div><b>Plásticos del Litoral</b><span>Planta Rosario · 3 turnos</span></div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".6"><path d="M7 10l5 5 5-5"/></svg></div>
+  <nav class="nav"><span class="on">Planta en vivo</span><span>Máquinas</span><span>Producción</span><span>Calidad</span><span>Mantenimiento <i class="n" id="n-mant">1</i></span><span>Pedidos</span></nav>
+  <div class="turno"><span>Turno tarde</span><div class="bar"><i id="t-bar" style="width:62%"></i></div><span class="h" id="t-h">17:58</span></div>
+  <div class="preg" id="preg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="txt" id="preg-t"><span style="color:var(--mu)">Preguntale a la IA por la planta…</span></span><span class="ia">✦ IA</span>
+   <div id="resp"><div class="q">✦ Respuesta de la IA</div><div id="resp-t"></div></div></div>
+  <span class="usr">JM</span><span class="demo">DEMO</span>
+ </header>
+
+ <section class="zona" id="z-planta">
+  <div class="img"><div id="p-esc" style="position:absolute;inset:0;transform-origin:50% 50%"><img id="p-img" src="img/planta.jpg" alt="" style="object-position:50% 50%"><svg id="cintas" viewBox="0 0 1792 1024" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"></svg></div></div><div class="vel"></div>
+  <div class="p-tit"><h1>Planta <em>en vivo</em></h1><div class="sub"><span class="chip c-ok"><i class="d"></i>6 produciendo</span><span class="chip c-warn"><i class="d"></i>1 en cambio de molde</span><span class="chip c-bad" id="ch-al"><i class="d"></i>1 alerta</span></div></div>
+  <div id="pines"></div>
+  <div class="oee" id="oee"><div class="rot">OEE de la planta · turno</div>
+   <div class="row" style="margin-top:10px"><div class="anillo"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="11"/><circle id="oee-arc" cx="55" cy="55" r="46" fill="none" stroke="url(#ga)" stroke-width="11" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/><defs><linearGradient id="ga"><stop offset="0" stop-color="#22D3EE"/><stop offset="1" stop-color="#FACC15"/></linearGradient></defs></svg><b><span id="oee-v">0</span><em>%</em></b></div>
+    <div class="drc"><div><span>Disponibilidad</span><i><u id="d1" style="width:0"></u></i><b>89 %</b></div><div><span>Rendimiento</span><i><u id="d2" style="width:0"></u></i><b>92 %</b></div><div><span>Calidad</span><i><u id="d3" style="width:0"></u></i><b>96 %</b></div></div></div>
+  </div>
+ </section>
+
+ <section class="zona sk cargando" id="z-maq">
+  <div class="mq-foto"><img src="img/inyectora.jpg" alt=""></div>
+  <div class="cab" style="position:relative;max-width:300px"><span class="rot">Máquina seleccionada</span></div>
+  <div class="mq-n">Inyectora 03</div>
+  <div class="mq-s">Engel 350 t · Molde M-114 · bidón de 5 L para Lácteos del Valle</div>
+  <div class="mq-ch"><span class="chip c-bad" id="mq-est"><i class="d"></i>Alerta de vibración</span><span class="chip mono">1.012 piezas/h</span><span class="chip">Operador: L. Gómez</span></div>
+  <div class="sens">
+   <div class="sen mal"><small>Vibración del motor</small><b><span id="v-vib">0</span><em>mm/s</em></b><div class="ref">normal &lt; 4,5</div><svg id="sp-vib" viewBox="0 0 120 26"></svg></div>
+   <div class="sen"><small>Temp. del cilindro</small><b><span id="v-tem">0</span><em>°C</em></b><div class="ref">rango 225-240</div><svg id="sp-tem" viewBox="0 0 120 26"></svg></div>
+   <div class="sen"><small>Presión de inyección</small><b><span id="v-pre">0</span><em>bar</em></b><div class="ref">rango 1.100-1.250</div><svg id="sp-pre" viewBox="0 0 120 26"></svg></div>
+   <div class="sen"><small>Tiempo de ciclo</small><b><span id="v-cic">0</span><em>s</em></b><div class="ref">ideal 12,8 s</div><svg id="sp-cic" viewBox="0 0 120 26"></svg></div>
+  </div>
+  <div class="pred" id="pred"><div class="t" id="pr-t">✦ La IA predice una falla del rodamiento</div>
+   <div class="g"><div class="n" id="pr-n">36<em>h</em></div><p id="pr-p">La vibración subió <b>18 % en 3 días</b>. Si parás <b>8 min en el cambio de turno de las 22:00</b>, no frenás el pedido. El repuesto está en el depósito.</p></div>
+   <button id="pr-b">Programar parada a las 22:00</button></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-prod">
+  <div class="cab"><h2>Producción del turno</h2><div class="der"><span class="rot">piezas por hora</span></div></div>
+  <div class="big"><b id="pz">0</b><span>/ 48.000 piezas</span></div>
+  <div class="proy"><span class="chip c-warn" id="proy"><i class="d"></i>Proyección al cierre: 47.200 (−1,7 %)</span></div>
+  <div class="meta"><span>meta 6.000/h</span></div>
+  <div id="barras"></div>
+  <div class="horas"><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-par">
+  <div class="cab"><h2>¿Dónde perdemos tiempo?</h2></div>
+  <div class="rot" style="margin-top:6px">paradas del turno · minutos</div>
+  <div class="par" id="par"></div>
+  <div class="ia-nota">✦ <b>Cambio de molde</b> es el 45 % de las paradas. Agrupando los pedidos por molde se recuperan <b>~22 min por turno</b>.</div>
+ </section>
+
+ <section class="zona sk cargando" id="z-ped">
+  <div class="cab"><h2>Pedidos</h2><div class="der"><span class="chip c-bad" id="ped-al"><i class="d"></i>1 en riesgo</span></div></div>
+  <div id="pedidos" style="margin-top:6px"></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-ind">
+  <div class="cab"><h2>Calidad y costos</h2></div>
+  <div class="ind">
+   <div><small>Piezas descartadas (scrap)</small><b><span id="i1">0</span><em>%</em></b><span class="var up">▼ 0,6</span></div>
+   <div><small>Energía por pieza</small><b><span id="i2">0</span><em>kWh</em></b><span class="var up">▼ 4 %</span></div>
+   <div><small>Resina consumida</small><b><span id="i3">0</span><em>kg</em></b><span class="var dn">▲ 2 %</span></div>
+   <div><small>Paradas sin causa cargada</small><b id="i4">0</b><span class="var up">▼ 5</span></div>
+  </div>
+ </section>
+ <div class="pie">Plásticos del Litoral y ritmo son ficticias · datos de ejemplo para mostrar cómo funciona.</div>
+</div></main>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const T0 = performance.now(), ahora = () => (performance.now() - T0) / 1000;
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const fmt = (n, d = 0) => n.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const C = { ok: '#34D399', warn: '#FB923C', bad: '#F43F5E' };
+  // pines de las máquinas (posición en % de la imagen)
+  const PIN = [
+    ['INY-01', '94 %', 18.6, 34, 'ok'], ['INY-02', '91 %', 37.2, 25, 'ok'], ['INY-03', 'Vibración', 55.5, 8.5, 'bad'],
+    ['SOP-01', '88 %', 73.5, 27, 'ok'], ['INY-04', 'Cambio de molde', 48.4, 46, 'warn'], ['ENV-01', '96 %', 32.7, 63, 'ok'], ['ROB-01', 'Paletizando', 90.5, 25, 'ok'],
+  ];
+  $('#pines').innerHTML = PIN.map(([n, s, x, y, c], i) => `<div class="pin ${c}" id="pin-${i}" style="left:${x}%;top:${y + 9}%;color:${C[c]}"><div class="lab"><i class="d" style="background:${C[c]};box-shadow:0 0 10px ${C[c]}"></i><span style="color:#F3F5F8">${n}</span><small>${s}</small></div><div class="tallo"></div><div class="base" style="background:${C[c]}"></div></div>`).join('');
+  // paradas
+  const PAR = [['Cambio de molde', 34, '#FACC15'], ['Falta de material', 21, '#FB923C'], ['Atasco en cinta', 12, '#22D3EE'], ['Ajuste de calidad', 8, '#A78BFA']];
+  $('#par').innerHTML = PAR.map(([n, m, c], i) => `<div><span>${n}</span><i><u id="pa-${i}" style="width:0;background:${c}"></u></i><b>${m} min</b></div>`).join('');
+  // pedidos
+  const PED = [['Lácteos del Valle', 'Bidón 5 L · 120.000 u', 'Entrega 30/12', 71, 'bad', 'En riesgo'], ['Limpieza Andina', 'Botella 1 L · 80.000 u', 'Entrega 02/01', 48, 'ok', 'En fecha'], ['Farma Norte', 'Frasco 250 ml · 60.000 u', 'Entrega 05/01', 22, 'ok', 'En fecha']];
+  $('#pedidos').innerHTML = PED.map(([n, p, e, v, c, s], i) => `<div class="ped"><div class="th"><img src="img/envases.jpg" style="object-position:${[78, 40, 10][i]}% 60%" alt=""></div><div class="q"><b>${n}</b><small>${p} · ${e}</small><div class="pr"><i id="pe-${i}" style="width:0;background:${C[c]}"></i></div></div><span class="chip c-${c}" id="pes-${i}"><i class="d"></i>${s}</span></div>`).join('');
+  // barras por hora (piezas)
+  const H = [5900, 6150, 5400, 6050, 5200, 0, 0, 0], PROY = [0, 0, 0, 0, 0, 6000, 6100, 6000];
+  $('#barras').innerHTML = H.map((v, i) => `<div class="col ${v ? (v < 5600 ? 'bajo' : '') : 'proy'}"><i id="b-${i}" style="height:0"></i></div>`).join('');
+  // sensores: series
+  const S = { vib: [3.6, 3.8, 3.7, 4.1, 4.6, 5.2, 6.1, 6.9, 7.8], tem: [231, 232, 231, 233, 232, 232, 231, 232, 232], pre: [1180, 1175, 1182, 1178, 1185, 1180, 1176, 1181, 1180], cic: [12.9, 13.0, 13.1, 13.3, 13.5, 13.7, 13.9, 14.0, 14.2] };
+  const sp = (v, k, col) => { const mn = Math.min(...v), mx = Math.max(...v); const n = Math.max(2, Math.round(v.length * k)); return `<path d="${v.slice(0, n).map((x, i) => `${i ? 'L' : 'M'}${(i / (v.length - 1) * 120).toFixed(1)} ${(23 - (x - mn) / (mx - mn || 1) * 20).toFixed(1)}`).join(' ')}" stroke="${col}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`; };
+
+  // ---------- piezas recorriendo las cintas ----------
+  const CINT = [
+    'M80 560 L333 440 L533 400 L667 293 L867 227 L987 147 L1160 160',
+    'M693 693 L867 573 L1067 480 L1200 400 L1467 307 L1620 333',
+    'M1620 400 L1467 533 L1200 693 L1067 747',
+  ];
+  const cs = $('#cintas'), NSc = 'http://www.w3.org/2000/svg';
+  cs.innerHTML = '<defs><filter id="sp" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".5"/></filter></defs>';
+  const CP = CINT.map((d, k) => { const p = document.createElementNS(NSc, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', k === 2 ? 'rgba(250,204,21,.55)' : 'rgba(34,211,238,.55)'); p.setAttribute('stroke-width', 3); p.setAttribute('stroke-dasharray', '2 12'); cs.appendChild(p);
+    const L = p.getTotalLength(), n = k === 2 ? 6 : 12; const e = Array.from({ length: n }, () => { const r = document.createElementNS(NSc, 'rect'); r.setAttribute('width', k === 2 ? 26 : 18); r.setAttribute('height', k === 2 ? 20 : 13); r.setAttribute('rx', 3); r.setAttribute('fill', k === 2 ? '#E8D3A8' : '#FFFFFF'); r.setAttribute('filter', 'url(#sp)'); cs.appendChild(r); return r; });
+    return { p, L, n, e, v: k === 2 ? .05 : .07 }; });
+  const cnt = document.createElementNS(NSc, 'g'); cnt.setAttribute('transform', 'translate(1180 790)'); cnt.innerHTML = '<rect x="-110" y="-26" width="220" height="52" rx="26" fill="rgba(12,14,18,.82)" stroke="rgba(250,204,21,.6)"/><text id="cnt-t" x="0" y="8" text-anchor="middle" font-family="Inter" font-weight="800" font-size="22" fill="#FACC15">Despacho · 412 cajas</text>'; cs.appendChild(cnt);
+  function cintas(t) {
+    const k = ease((t - .8) / 1);
+    CP.forEach((c) => c.e.forEach((r, j) => { const f = ((t * c.v + j / c.n) % 1); const pt = c.p.getPointAtLength(c.L * f); r.setAttribute('x', pt.x - 9); r.setAttribute('y', pt.y - 7); r.setAttribute('opacity', (k * Math.min(1, f * 8, (1 - f) * 8)).toFixed(3)); }));
+    cnt.setAttribute('opacity', k); const tt = document.getElementById('cnt-t'); if (tt) tt.textContent = 'Despacho · ' + (412 + Math.floor(Math.max(0, t - 1) * 1.6)) + ' cajas';
+  }
+  // entrada
+  const ORDEN = [['z-maq', .9], ['z-prod', 1.15], ['z-par', 1.3], ['z-ped', 1.45], ['z-ind', 1.6]];
+  const desde = Object.fromEntries(ORDEN);
+  ORDEN.forEach(([id, t]) => setTimeout(() => document.getElementById(id).classList.remove('cargando'), t * 1000));
+  let prog = -1;
+  function cuadro() {
+    const t = ahora(), q = (id, d = 1.3, x = .2) => ease((t - desde[id] - x) / d);
+    // la planta entra con un empuje de cámara y los pines aparecen de a uno
+    const kp = ease(t / 1.8); $('#p-esc').style.transform = `scale(${(1.12 - .12 * kp).toFixed(4)})`; cintas(t);
+    PIN.forEach((_, i) => { const k = ease((t - .5 - i * .12) / .45); const e = $('#pin-' + i); e.style.opacity = k; e.style.transform = `translate(-50%, calc(-100% + ${(1 - k) * 14}px))`; });
+    const ko = ease((t - .6) / 1.4); $('#oee-arc').setAttribute('stroke-dashoffset', 289 * (1 - .784 * ko)); $('#oee-v').textContent = fmt(78.4 * ko, 1);
+    $('#d1').style.width = 89 * ko + '%'; $('#d2').style.width = 92 * ko + '%'; $('#d3').style.width = 96 * ko + '%';
+    // máquina
+    const km = q('z-maq');
+    const vib = prog > 0 ? 7.8 - Math.min(1, (t - prog) / 2) * 0 : 7.8;
+    $('#v-vib').textContent = fmt(vib * km + Math.sin(t * 6) * .08 * km, 1); $('#v-tem').textContent = fmt(232 * km); $('#v-pre').textContent = fmt(1180 * km); $('#v-cic').textContent = fmt(14.2 * km, 1);
+    $('#sp-vib').innerHTML = sp(S.vib, km, '#F43F5E'); $('#sp-tem').innerHTML = sp(S.tem, km, '#22D3EE'); $('#sp-pre').innerHTML = sp(S.pre, km, '#22D3EE'); $('#sp-cic').innerHTML = sp(S.cic, km, '#FB923C');
+    // producción
+    const kq = q('z-prod', 1.6);
+    $('#pz').textContent = fmt(28700 * kq + Math.floor(t * 1.6));
+    H.forEach((v, i) => { $('#b-' + i).style.height = ((v || PROY[i]) / 7000 * 100 * ease(kq * 1.6 - i * .09)) + '%'; });
+    // paradas, pedidos, indicadores
+    const kr = q('z-par'); PAR.forEach(([, m], i) => $('#pa-' + i).style.width = (m / 34 * 100 * ease(kr * 1.5 - i * .12)) + '%');
+    const ke = q('z-ped'); PED.forEach(([, , , v], i) => $('#pe-' + i).style.width = v * ease(ke * 1.4 - i * .1) + '%');
+    const ki = q('z-ind'); $('#i1').textContent = fmt(2.1 * ki, 1); $('#i2').textContent = fmt(.42 * ki, 2); $('#i3').textContent = fmt(9840 * ki); $('#i4').textContent = fmt(2 * ki);
+    const min = 58 + Math.floor(t / 60); $('#t-h').textContent = (min >= 60 ? '18:' + String(min - 60).padStart(2, '0') : '17:' + String(min).padStart(2, '0'));
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+  const escribir = (nodo, txt, cps) => new Promise((r) => { let i = 0; const f = () => { nodo.innerHTML = txt.slice(0, ++i) + '<span class="cursor"></span>'; i < txt.length ? setTimeout(f, 1000 / cps) : (nodo.textContent = txt, r()); }; f(); });
+  window.demo = {
+    programar() {
+      if (prog > 0) return; prog = ahora();
+      $('#pred').classList.add('ok'); $('#pr-t').textContent = '✓ Parada programada';
+      $('#pr-n').innerHTML = '22:00<em>hs</em>';
+      $('#pr-p').innerHTML = 'Parada de <b>8 min</b> en el cambio de turno. Le avisé a mantenimiento y <b>reservé el rodamiento</b>. El pedido de Lácteos del Valle no se frena.';
+      $('#pr-b').textContent = '✓ Mantenimiento avisado';
+      $('#mq-est').className = 'chip c-warn'; $('#mq-est').innerHTML = '<i class="d"></i>Parada programada 22:00';
+      const p = $('#pin-2'); p.className = 'pin warn'; p.style.color = C.warn; p.querySelector('.d').style.background = C.warn; p.querySelector('small').textContent = 'Parada 22:00'; p.querySelector('.base').style.background = C.warn;
+      $('#ch-al').className = 'chip c-warn'; $('#ch-al').innerHTML = '<i class="d"></i>1 parada programada';
+    },
+    async preguntar(pr = '¿Llegamos con el pedido de Lácteos del Valle?', rs = '<b>Sí, si movemos el molde M-114 a la Inyectora 01</b> después de la parada de las 22:00. Así el pedido termina el 29/12 a las 18 h, <b>un día antes</b>. Si no lo movemos, nos faltan 14.000 bidones.') {
+      await escribir($('#preg-t'), pr, 22);
+      setTimeout(() => { const r = $('#resp'), t = $('#resp-t'); t.innerHTML = ''; r.classList.add('ver'); setTimeout(() => escribir(t, rs.replace(/<\/?b>/g, ''), 48).then(() => { t.innerHTML = rs; }), 300); }, 400);
+    },
+    reordenar() { $('#pes-0').className = 'chip c-ok'; $('#pes-0').innerHTML = '<i class="d"></i>En fecha'; $('#pe-0').style.background = C.ok; $('#ped-al').className = 'chip c-ok'; $('#ped-al').innerHTML = '<i class="d"></i>Todos en fecha'; },
+    cerrar() { $('#resp').classList.remove('ver'); },
+  };
+  $('#pr-b').addEventListener('click', () => demo.programar());
+  $('#preg').addEventListener('click', () => { if (!$('#resp').classList.contains('ver')) demo.preguntar().then(() => setTimeout(() => demo.reordenar(), 5200)); else demo.cerrar(); });
+  const ajustar = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#lienzo').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', ajustar); ajustar();
+})();
+</script>
+<script src="../comun/conexiones.js"></script><script src="../comun/atajos.js"></script><script src="../comun/menu.js"></script><script>Menu.montar({items:".nav span"})</script>
+<script>Conexiones.montar({fuentes:[['Sensores de las máquinas','sensor'],['Pedidos y stock','erp'],['Mantenimiento','llave'],['Control de calidad','calidad'],['Consumo de energía','rayo']],centro:'ritmo',color:'#D9A406',color2:'#F59E0B',tema:'oscuro'});</script>
+</body></html>

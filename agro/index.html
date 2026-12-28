@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>surco · Agropecuaria Los Ceibos (demo)</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-900-normal.woff2);font-weight:900}
+@font-face{font-family:Serif;src:url(fonts/instrument-serif-italic.woff2);font-style:italic}
+@font-face{font-family:Mono;src:url(fonts/jbmono-500.woff2)}
+:root{--lima:#A3E635;--lima2:#D9F99D;--tierra:#E2B26B;--ok:#4ADE80;--warn:#FBBF24;--bad:#F87171;--nar:#FB923C;
+  --tx:#F4F7F1;--tx2:#C9D3C4;--mu:#8FA08A;--line:rgba(255,255,255,.14);
+  --panel:rgba(10,22,14,.62);--s1:rgba(255,255,255,.07);--s2:rgba(255,255,255,.11);
+  --sh:inset 0 1px 0 rgba(255,255,255,.12),0 30px 60px -30px rgba(0,0,0,.85);--blur:blur(26px) saturate(140%)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;background:#0B140D}
+#wrap{position:fixed;inset:0;overflow:hidden;background:#0B140D}
+#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#mapa{position:absolute;inset:0}
+#mapa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.04)}
+#mapa .tono{position:absolute;inset:0;background:radial-gradient(ellipse 60% 70% at 50% 45%,transparent 40%,rgba(5,12,7,.55)),linear-gradient(rgba(5,12,7,.15),rgba(5,12,7,.35))}
+#capa{position:absolute;inset:0;width:100%;height:100%}
+.zona{position:absolute;border-radius:26px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);transition:opacity .45s,filter .45s}
+#lienzo.con-foco .zona:not(.foco){opacity:.3;filter:blur(2px) saturate(.6)}
+.mono{font-family:Mono}
+.rot{font:500 11px Mono;letter-spacing:1.6px;text-transform:uppercase;color:var(--mu)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;background:var(--s2);font-size:12.5px;font-weight:700;color:var(--tx2);white-space:nowrap;border:1px solid var(--line)}
+.chip .d{width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-bad{color:var(--bad)}.c-lima{background:var(--lima);color:#122108;border-color:transparent}
+h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.cab{display:flex;align-items:center;gap:8px}.cab .der{margin-left:auto;display:flex;gap:6px;align-items:center}
+.sk>*{transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.sk.cargando>*{opacity:0;transform:translateY(8px)}
+/* barra */
+#z-barra{z-index:50;left:24px;top:22px;width:1872px;height:70px;border-radius:22px;display:flex;align-items:center;gap:14px;padding:0 12px 0 16px}
+.logo{display:flex;align-items:center;gap:10px}.logo b{font-size:24px;font-weight:900;letter-spacing:-1px}
+.est{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:14px;background:var(--s1);border:1px solid var(--line);margin-left:6px;white-space:nowrap}
+.est b{display:block;font-size:13.5px;font-weight:800;line-height:1.1}.est span{font-size:11px;color:var(--mu);font-weight:600}
+.nav{display:flex;gap:4px;margin-left:12px}
+.nav span{height:40px;padding:0 14px;border-radius:12px;display:flex;align-items:center;font-size:14px;font-weight:700;color:var(--tx2);white-space:nowrap}
+.nav span.on{background:var(--lima);color:#122108}
+.capas{margin-left:auto;display:flex;gap:4px;padding:4px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.capas span{height:36px;padding:0 14px;border-radius:10px;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:var(--tx2);cursor:pointer;transition:background .4s,color .4s}
+.capas span.on{background:#fff;color:#122108}
+.capas i{width:12px;height:12px;border-radius:4px}
+.preg{width:360px;height:44px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;font-size:13.5px;color:var(--mu);font-weight:600;position:relative;cursor:pointer}
+.preg .ia{margin-left:auto;height:32px;padding:0 12px;border-radius:10px;background:linear-gradient(120deg,var(--lima),#4ADE80);color:#122108;font:900 12px Inter;display:flex;align-items:center;white-space:nowrap}
+.preg .txt{white-space:nowrap;overflow:hidden;color:var(--tx)}
+.cursor{display:inline-block;width:2px;height:16px;background:currentColor;vertical-align:-3px;margin-left:1px}
+#resp{position:absolute;right:0;top:54px;width:460px;border-radius:20px;padding:16px 18px;background:rgba(12,26,16,.97);border:1px solid rgba(163,230,53,.4);box-shadow:0 30px 60px -20px rgba(0,0,0,.8);font-size:14.5px;line-height:1.46;font-weight:600;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);z-index:30;pointer-events:none}
+#resp.ver{opacity:1;transform:none}#resp .q{font-size:12px;color:var(--lima);margin-bottom:8px;font-weight:800}#resp b{color:var(--lima)}
+.usr{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#C9A27A,#7A5A3A);display:grid;place-items:center;font:800 13px Inter;border:2px solid rgba(255,255,255,.2)}
+.demo{font:500 11px Mono;letter-spacing:1.4px;background:var(--lima);color:#122108;padding:0 11px;height:30px;border-radius:9px;display:flex;align-items:center}
+/* lotes */
+#z-lotes{left:24px;top:110px;width:356px;height:660px;padding:20px 16px}
+.resumen{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:14px 0 12px}
+.resumen div{border-radius:14px;background:var(--s1);border:1px solid var(--line);padding:10px}
+.resumen small{display:block;font-size:11px;font-weight:700;color:var(--mu)}.resumen b{display:block;font-size:20px;font-weight:900;letter-spacing:-.6px;margin-top:3px}
+.lote{display:flex;align-items:center;gap:11px;padding:6px 8px;border-radius:15px;border:1.5px solid transparent;margin-bottom:3px;cursor:pointer}
+.lote.sel{background:rgba(248,113,113,.13);border-color:rgba(248,113,113,.6)}
+.lote .sw{width:34px;height:34px;border-radius:11px;flex:none;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.15)}
+.lote .q{flex:1;min-width:0}.lote b{display:block;font-size:13.5px;font-weight:800}.lote small{font:500 11px Mono;color:var(--mu)}
+.lote .nd{text-align:right}.lote .nd b{font:500 13px Mono}.lote .nd .bar{width:56px;height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}.lote .nd .bar i{display:block;height:100%}
+/* alerta / detalle de lote */
+#z-lote{left:1540px;top:110px;width:356px;height:660px;padding:0;overflow:hidden}
+.lt-foto{position:relative;height:170px;overflow:hidden;border-radius:26px 26px 0 0}
+.lt-foto img{width:100%;height:100%;object-fit:cover}
+.lt-foto::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(10,22,14,0) 30%,rgba(10,22,14,.95))}
+.lt-foto .t{position:absolute;left:20px;bottom:14px;z-index:2}
+.lt-foto .t h3{font-size:34px;font-weight:900;letter-spacing:-1.3px;line-height:1}
+.lt-foto .t span{font-size:13px;color:var(--tx2);font-weight:700}
+.lt-cuerpo{padding:14px 18px}
+.ndvi{display:flex;align-items:flex-end;gap:10px}
+.ndvi b{font-size:44px;font-weight:900;letter-spacing:-2px;line-height:.9;font-variant-numeric:tabular-nums;color:#FCA5A5}
+.ndvi span{font-size:12.5px;color:var(--mu);font-weight:700;padding-bottom:4px}
+#curva{width:100%;height:84px;margin-top:10px}
+.lt-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.lt-g div{border-radius:14px;background:var(--s1);border:1px solid var(--line);padding:10px 12px}
+.lt-g small{display:block;font-size:11px;font-weight:700;color:var(--mu)}.lt-g b{display:block;font-size:19px;font-weight:900;letter-spacing:-.5px;margin-top:3px}
+.ia{margin:12px 18px 0;border-radius:18px;padding:14px 15px;position:relative;overflow:hidden;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(251,146,60,.42),transparent 55%),radial-gradient(120% 140% at 100% 100%,rgba(248,113,113,.38),transparent 60%),rgba(255,255,255,.04);border:1px solid rgba(251,146,60,.5);transition:background .9s,border-color .9s}
+.ia.ok{background:radial-gradient(120% 140% at 0% 0%,rgba(163,230,53,.38),transparent 55%),radial-gradient(120% 140% at 100% 100%,rgba(74,222,128,.32),transparent 60%),rgba(255,255,255,.04);border-color:rgba(163,230,53,.55)}
+.ia .t{font-size:12.5px;font-weight:800;color:#FDBA74}.ia.ok .t{color:var(--lima)}
+.ia p{font-size:13.5px;line-height:1.42;font-weight:600;color:var(--tx2);margin-top:6px}.ia p b{color:#fff}
+.ia button{margin-top:10px;width:100%;height:42px;border:0;border-radius:13px;background:#fff;color:#122108;font:900 14px Inter;cursor:pointer}
+/* abajo */
+#z-clima{left:24px;top:786px;width:600px;height:272px;padding:18px 20px}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:12px}
+.dia{border-radius:14px;background:var(--s1);border:1px solid var(--line);padding:9px 6px;text-align:center}
+.dia small{display:block;font:500 11px Mono;color:var(--mu)}.dia .ic{font-size:22px;margin:4px 0}.dia b{display:block;font-size:14px;font-weight:800}.dia span{font:500 10.5px Mono;color:#7DD3FC}
+.dia.hoy{background:rgba(163,230,53,.14);border-color:rgba(163,230,53,.45)}
+.vent{margin-top:10px;display:flex;align-items:center;gap:12px;border-radius:14px;padding:10px 14px;background:rgba(163,230,53,.10);border:1px solid rgba(163,230,53,.3)}
+.vent b{font-size:13.5px;font-weight:800}.vent span{font-size:12.5px;color:var(--tx2);font-weight:600}
+.lluvia{margin-left:auto;text-align:right}.lluvia b{font-size:18px;font-weight:900}.lluvia small{display:block;font:500 10.5px Mono;color:var(--mu)}
+#z-maq{left:640px;top:786px;width:460px;height:272px;padding:0;overflow:hidden}
+#z-maq img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+#z-maq .vel{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,22,14,.92) 0%,rgba(10,22,14,.55) 45%,rgba(10,22,14,.05) 75%)}
+#z-maq .c{position:absolute;left:20px;top:18px;bottom:18px;width:250px;display:flex;flex-direction:column}
+.mq-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.mq-g div{border-radius:13px;background:rgba(255,255,255,.08);border:1px solid var(--line);padding:9px 11px;backdrop-filter:blur(10px)}
+.mq-g small{display:block;font-size:10.5px;font-weight:700;color:var(--mu)}.mq-g b{display:block;font-size:20px;font-weight:900;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.mq-g b em{font-style:normal;font-size:11px;color:var(--mu);margin-left:2px}
+#z-merc{left:1116px;top:786px;width:408px;height:272px;padding:18px 20px}
+.prec{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.prec div{display:grid;grid-template-columns:70px 1fr 80px 62px;align-items:center;gap:10px;font-size:13.5px;font-weight:800}
+.prec svg{width:100%;height:22px}
+.prec .v{font:500 13px Mono;text-align:right}
+.indif{margin-top:12px;border-radius:14px;padding:11px 13px;background:var(--s1);border:1px solid var(--line)}
+.indif .bar{position:relative;height:10px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:10px}
+.indif .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,var(--tierra),var(--lima))}
+.indif .bar s{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff}
+.indif small{font-size:11.5px;color:var(--mu);font-weight:700}
+#z-silos{left:1540px;top:786px;width:356px;height:272px;padding:0;overflow:hidden}
+#z-silos img{position:absolute;left:0;top:0;width:100%;height:120px;object-fit:cover}
+#z-silos .vel{position:absolute;left:0;top:0;width:100%;height:120px;background:linear-gradient(rgba(10,22,14,0),rgba(10,22,14,.95))}
+#z-silos .c{position:absolute;left:18px;right:18px;top:68px}
+.st b{font-size:34px;font-weight:900;letter-spacing:-1.4px}.st span{font:500 13px Mono;color:var(--mu)}
+.sb{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.sb div{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--tx2)}
+.sb div i{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.sb div i u{display:block;height:100%;border-radius:4px}
+.sb div b{font:500 11.5px Mono;color:var(--tx);width:58px;text-align:right}
+/* etiquetas sobre el mapa */
+.tag{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:99px;background:rgba(10,22,14,.74);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);font-size:12.5px;font-weight:800;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.tag small{font:500 11px Mono;color:var(--tx2)}
+.tag.alerta{background:rgba(127,29,29,.82);border-color:rgba(248,113,113,.8)}
+.pie{position:absolute;left:400px;top:1062px;font-size:10px;color:rgba(255,255,255,.55);font-weight:600}
+</style></head><body>
+<main id="wrap"><div id="lienzo">
+ <div id="mapa"><img src="img/campo.jpg" alt=""><div class="tono"></div><svg id="capa" viewBox="0 0 1920 1080" preserveAspectRatio="none"></svg><div id="tags"></div></div>
+
+ <header class="zona" id="z-barra">
+  <div class="logo"><svg width="38" height="38" viewBox="0 0 38 38"><rect width="38" height="38" rx="11" fill="#A3E635"/><path d="M8 26 Q19 14 30 26" stroke="#122108" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M8 20 Q19 8 30 20" stroke="#122108" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/><circle cx="19" cy="29" r="2.2" fill="#122108"/></svg><b>surco</b></div>
+  <div class="est"><div><b>Agropecuaria Los Ceibos</b><span>3.280 ha · campaña 26/27</span></div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".6"><path d="M7 10l5 5 5-5"/></svg></div>
+  <nav class="nav"><span class="on">Campo</span><span>Lotes</span><span>Maquinaria</span><span>Clima</span><span>Mercado</span><span>Costos</span></nav>
+  <div class="capas" id="capas"><span data-c="sat"><i style="background:linear-gradient(135deg,#6B8F3A,#C9A35B)"></i>Satelital</span><span class="on" data-c="ndvi"><i style="background:linear-gradient(90deg,#EF4444,#FBBF24,#22C55E)"></i>Vigor (NDVI)</span><span data-c="rinde"><i style="background:linear-gradient(90deg,#FDE68A,#B45309)"></i>Rinde</span></div>
+  <div class="preg" id="preg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="txt" id="preg-t"><span style="color:var(--mu)">Preguntale a la IA por el campo…</span></span><span class="ia">✦ IA</span>
+   <div id="resp"><div class="q">✦ Respuesta de la IA</div><div id="resp-t"></div></div></div>
+  <span class="usr">RF</span><span class="demo">DEMO</span>
+ </header>
+
+ <section class="zona sk cargando" id="z-lotes">
+  <div class="cab"><h2>Lotes</h2><span class="chip">11</span><div class="der"><span class="chip c-bad"><i class="d"></i>1 alerta</span></div></div>
+  <div class="resumen"><div><small>Sembrado</small><b>2.870 ha</b></div><div><small>Vigor medio</small><b id="r-ndvi">0,00</b></div><div><small>Cosechado</small><b id="r-cos">0 %</b></div></div>
+  <div id="lotes"></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-lote">
+  <div class="lt-foto"><img src="img/soja.jpg" alt=""><div class="t"><h3>Lote 4</h3><span>Soja de primera · 590 ha · R3, formación de vainas</span></div></div>
+  <div class="lt-cuerpo">
+   <div class="ndvi"><b id="l-ndvi">0,00</b><span>vigor (NDVI) · <span style="color:#FCA5A5">−0,17 en 10 días</span></span></div>
+   <svg id="curva" viewBox="0 0 320 84"></svg>
+   <div class="lt-g"><div><small>Rinde estimado</small><b id="l-rinde">0 qq/ha</b></div><div><small>Zona con estrés</small><b>52 ha</b></div></div>
+  </div>
+  <div class="ia" id="ia"><div class="t" id="ia-t">✦ La IA vio algo en el satélite</div>
+   <p id="ia-p">En el centro del lote cayó el vigor en <b>52 ha</b>. El patrón es compatible con <b>chinches</b>. Si se confirma y se aplica esta semana, se salvan unos <b>4 qq/ha</b>.</p>
+   <button id="ia-b">Mandar la recorrida a Raúl</button></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-clima">
+  <div class="cab"><h2>Clima en el campo</h2><div class="der"><span class="rot">estación Los Ceibos</span></div></div>
+  <div class="dias" id="dias"></div>
+  <div class="vent"><span style="font-size:20px">💨</span><div><b>Pulverizar: hoy de 18 a 23 h</b><br><span>Viento 9 km/h · sin lluvia</span></div><div class="lluvia"><b id="ll">0 mm</b><small>campaña · −9 %</small></div></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-maq">
+  <img src="img/cosechadora.jpg" alt=""><div class="vel"></div>
+  <div class="c"><div class="cab"><span class="chip c-ok"><i class="d"></i>Cosechando</span></div>
+   <h2 style="margin-top:10px;font-size:22px">Cosechadora 01</h2><span style="font-size:12.5px;color:var(--tx2);font-weight:700">Lote 5 · trigo · cabezal de 12 m</span>
+   <div class="mq-g"><div><small>Rinde ahora</small><b><span id="m1">0</span><em>qq/ha</em></b></div><div><small>Humedad</small><b><span id="m2">0</span><em>%</em></b></div><div><small>Hoy</small><b><span id="m3">0</span><em>ha</em></b></div><div><small>Avance del lote</small><b><span id="m4">0</span><em>%</em></b></div></div></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-merc">
+  <div class="cab"><h2>Mercado</h2><div class="der"><span class="rot">USD por tonelada</span></div></div>
+  <div class="prec" id="prec"></div>
+  <div class="indif"><div class="cab"><b style="font-size:13px">Soja: rinde de indiferencia</b><div class="der"><small><b style="color:var(--lima)">36 qq</b> estimado</small></div></div>
+   <div class="bar"><i id="ind" style="width:0"></i><s style="left:52%"></s></div><small>Con 24 qq/ha se cubren los costos. El resto es ganancia.</small></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-silos">
+  <img src="img/silos.jpg" alt=""><div class="vel"></div>
+  <div class="c"><div class="st"><b id="st">0</b> <span>t guardadas</span></div>
+   <div class="sb"><div>Silos (4)<i><u id="sb1" style="width:0;background:var(--tierra)"></u></i><b>3.200 t</b></div><div>Silobolsas (9)<i><u id="sb2" style="width:0;background:var(--lima)"></u></i><b>3.640 t</b></div><div style="color:var(--warn)">⚠ Silobolsa 3 · humedad 14,6 %<i><u id="sb3" style="width:0;background:var(--warn)"></u></i><b>420 t</b></div></div></div>
+ </section>
+ <div class="pie">Agropecuaria Los Ceibos y surco son ficticias · imagen satelital y datos de ejemplo.</div>
+</div></main>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const T0 = performance.now(), ahora = () => (performance.now() - T0) / 1000;
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const fmt = (n, d = 0) => n.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const W = 1920 / 100, H = 1080 / 100;
+  // lotes: [id, cultivo, ha, ndvi, x%, y%, w%, h%, estado]
+  const L = [
+    ['1', 'Trigo · cosechado', 120, .32, 0, 0, 14, 11.6, 'cos'], ['2', 'Soja 1ra', 260, .81, 14.5, 0, 41.3, 11.3, 'ok'], ['3', 'Barbecho', 410, .18, 0, 12.2, 55.6, 15.6, 'bar'],
+    ['4', 'Soja 1ra', 590, .61, 0, 27.2, 55.8, 20.5, 'bad'], ['5', 'Trigo · cosechando', 380, .41, 58.2, 0, 24, 47.6, 'cos'], ['6', 'Maíz', 300, .84, 82.4, 0, 17.6, 47.9, 'ok'],
+    ['7', 'Soja 2da', 170, .74, 0, 57.1, 13, 42.9, 'ok'], ['8', 'Soja 1ra', 260, .78, 14.9, 56.2, 19.7, 43.8, 'ok'], ['9', 'Trigo · a cosechar', 250, .44, 34.2, 55.6, 18.8, 44.4, 'cos'],
+    ['10', 'Maíz', 350, .80, 56.9, 56.9, 27.9, 43.1, 'ok'], ['11', 'Trigo · a cosechar', 190, .43, 84.8, 56.2, 15.2, 43.8, 'cos'],
+  ];
+  const colN = (v) => v < .3 ? '#A16207' : v < .5 ? '#EAB308' : v < .65 ? '#F97316' : v < .75 ? '#84CC16' : '#22C55E';
+  // capa del mapa
+  const svg = $('#capa'), NS = 'http://www.w3.org/2000/svg';
+  svg.innerHTML = `<defs>
+    <radialGradient id="est" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#EF4444" stop-opacity=".9"/><stop offset=".55" stop-color="#F97316" stop-opacity=".55"/><stop offset="1" stop-color="#F97316" stop-opacity="0"/></radialGradient>
+    <pattern id="surco" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(90)"><rect width="14" height="14" fill="rgba(0,0,0,0)"/><rect width="5" height="14" fill="rgba(40,25,8,.45)"/></pattern>
+    <filter id="sf"><feGaussianBlur stdDeviation="16"/></filter></defs>`;
+  const g = document.createElementNS(NS, 'g'); svg.appendChild(g);
+  const R = {};
+  L.forEach(([id, c, ha, v, x, y, w, h, e]) => {
+    const r = document.createElementNS(NS, 'rect'); r.setAttribute('x', x * W + 6); r.setAttribute('y', y * H + 6); r.setAttribute('width', w * W - 12); r.setAttribute('height', h * H - 12); r.setAttribute('rx', 18);
+    r.setAttribute('fill', colN(e === 'bad' ? .77 : v)); r.setAttribute('stroke', e === 'bad' ? '#FCA5A5' : 'rgba(255,255,255,.55)'); r.setAttribute('stroke-width', e === 'bad' ? 4 : 1.5); r.style.mixBlendMode = 'hard-light'; g.appendChild(r); R[id] = r;
+  });
+  // zona con estrés en el lote 8 (manchas)
+  const zona = document.createElementNS(NS, 'g'); zona.setAttribute('filter', 'url(#sf)'); svg.appendChild(zona);
+  [[760, 395, 130, 62], [860, 420, 90, 48], [690, 440, 80, 40]].forEach(([cx, cy, rx, ry]) => { const e = document.createElementNS(NS, 'ellipse'); e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('rx', rx); e.setAttribute('ry', ry); e.setAttribute('fill', 'url(#est)'); zona.appendChild(e); });
+  const anillo = document.createElementNS(NS, 'ellipse'); anillo.setAttribute('cx', 775); anillo.setAttribute('cy', 410); anillo.setAttribute('rx', 205); anillo.setAttribute('ry', 92); anillo.setAttribute('fill', 'none'); anillo.setAttribute('stroke', '#FCA5A5'); anillo.setAttribute('stroke-width', 2.5); anillo.setAttribute('stroke-dasharray', '8 10'); svg.appendChild(anillo);
+  // cosecha en el lote 5: pasadas ya cosechadas + cosechadora
+  const cos = document.createElementNS(NS, 'rect'); cos.setAttribute('x', 58.2 * W + 6); cos.setAttribute('y', 6); cos.setAttribute('height', 47.6 * H - 12); cos.setAttribute('width', 0); cos.setAttribute('fill', 'url(#surco)'); svg.appendChild(cos);
+  const maq = document.createElementNS(NS, 'g'); maq.innerHTML = '<circle r="20" fill="#A3E635" opacity=".25"/><circle r="11" fill="#A3E635" stroke="#122108" stroke-width="3"/>'; svg.appendChild(maq);
+  // etiquetas
+  const TAG = [['4', 'Lote 4', 'NDVI 0,61 · estrés en 52 ha', 40, 31, 'alerta'], ['8', 'Lote 8', 'Soja · 0,78', 24.7, 61, ''], ['6', 'Lote 6', 'Maíz · 0,84', 91, 20, ''], ['5', 'Lote 5', 'cosechando', 70, 10, ''], ['10', 'Lote 10', 'Maíz · 0,80', 72, 88, ''], ['3', 'Lote 3', 'siembra en 5 días', 28, 20, ''], ['casco', 'Casco', 'silos', 62.9, 52, '']];
+  $('#tags').innerHTML = TAG.map(([id, n, s, x, y, c], i) => `<div class="tag ${c}" id="tg-${i}" style="left:${x}%;top:${y}%"><span>${n}</span><small>${s}</small></div>`).join('');
+  // lista de lotes
+  const ORDL = ['4', '8', '2', '6', '10', '7', '5', '9', '3'];
+  $('#lotes').innerHTML = ORDL.map((id) => { const [, c, ha, v, , , , , e] = L.find((l) => l[0] === id); return `<div class="lote${id === '4' ? ' sel' : ''}" id="lo-${id}"><div class="sw" style="background:${colN(v)}"></div><div class="q"><b>Lote ${id}</b><small>${c} · ${ha} ha</small></div><div class="nd"><b style="color:${e === 'bad' ? '#FCA5A5' : '#F4F7F1'}">${fmt(v, 2)}</b><div class="bar"><i id="lb-${id}" style="width:0;background:${colN(v)}"></i></div></div></div>`; }).join('');
+  // clima
+  const D = [['Hoy', '☀️', '31°', '0 mm'], ['Mar', '⛅', '29°', '0 mm'], ['Mié', '🌧', '24°', '18 mm'], ['Jue', '🌦', '25°', '6 mm'], ['Vie', '☀️', '28°', '0 mm'], ['Sáb', '☀️', '30°', '0 mm'], ['Dom', '⛅', '27°', '0 mm']];
+  $('#dias').innerHTML = D.map(([d, ic, t, ll], i) => `<div class="dia${i ? '' : ' hoy'}" id="di-${i}"><small>${d}</small><div class="ic">${ic}</div><b>${t}</b><span>${ll}</span></div>`).join('');
+  // mercado
+  const P = [['Soja', [301, 305, 298, 310, 314, 312, 318], 318, '▲ 2,1 %'], ['Maíz', [176, 179, 178, 181, 180, 183, 182], 182, '▲ 0,9 %'], ['Trigo', [221, 219, 220, 217, 216, 214, 215], 215, '▼ 1,4 %']];
+  const spk = (v, k) => { const mn = Math.min(...v), mx = Math.max(...v); return v.slice(0, Math.max(2, Math.round(v.length * k))).map((x, i) => `${i ? 'L' : 'M'}${(i / (v.length - 1) * 100).toFixed(1)} ${(19 - (x - mn) / (mx - mn || 1) * 16).toFixed(1)}`).join(' '); };
+  $('#prec').innerHTML = P.map(([n, s, v, vr], i) => `<div><span>${n}</span><svg viewBox="0 0 100 22" preserveAspectRatio="none" id="pc-${i}"></svg><span class="v" id="pv-${i}">0</span><span class="chip ${vr[0] === '▲' ? 'c-ok' : 'c-bad'}" style="height:22px;font-size:11px">${vr}</span></div>`).join('');
+  // curva de NDVI del lote 8
+  const NV = [.42, .55, .66, .74, .78, .78, .73, .66, .61];
+  // entrada
+  const ORDEN = [['z-lotes', .5], ['z-lote', .8], ['z-clima', 1.05], ['z-maq', 1.2], ['z-merc', 1.35], ['z-silos', 1.5]];
+  const desde = Object.fromEntries(ORDEN);
+  ORDEN.forEach(([id, t]) => setTimeout(() => document.getElementById(id).classList.remove('cargando'), t * 1000));
+  let capa = 'ndvi', capaT = 0, capaOp = { sat: 0, ndvi: .62, rinde: 0 }, recorrida = -1;
+  function cuadro() {
+    const t = ahora(), q = (id, d = 1.3, x = .2) => ease((t - desde[id] - x) / d);
+    // la capa de vigor se "barre" de izquierda a derecha al entrar
+    const kb = ease((t - .2) / 1.6), op = capa === 'ndvi' ? .42 : capa === 'rinde' ? .42 : 0;
+    L.forEach(([id, , , v, x], i) => { const kx = ease(kb * 1.8 - x / 100); R[id].setAttribute('fill-opacity', (op * kx).toFixed(3)); R[id].setAttribute('stroke-opacity', kx.toFixed(3));
+      if (capa === 'rinde') R[id].setAttribute('fill', ['#FDE68A', '#F59E0B', '#B45309'][Math.min(2, Math.floor(v * 3.4))]); else R[id].setAttribute('fill', colN(L[i][8] === 'bad' ? .77 : v)); });
+    const kz = ease((t - 1.4) / .8), pul = .78 + .22 * Math.abs(Math.sin(t * 1.6)); zona.setAttribute('opacity', (kz * pul * (capa === 'sat' ? .4 : 1)).toFixed(3)); anillo.setAttribute('opacity', kz.toFixed(3)); anillo.setAttribute('stroke-dashoffset', -t * 18);
+    // cosechadora avanzando por pasadas
+    const av = .62 + t * .0016, w = (24 * W - 12) * av; cos.setAttribute('width', w);
+    const pasada = ((t * 140) % (47.6 * H - 60)); maq.setAttribute('transform', `translate(${58.2 * W + 6 + w} ${30 + (Math.floor(t * 140 / (47.6 * H - 60)) % 2 ? 47.6 * H - 60 - pasada : pasada)})`);
+    TAG.forEach((_, i) => { const k = ease((t - .9 - i * .1) / .45); const e = $('#tg-' + i); e.style.opacity = k; e.style.transform = `translate(-50%, calc(-50% + ${(1 - k) * 10}px))`; });
+    // paneles
+    const kl = q('z-lotes'); $('#r-ndvi').textContent = fmt(.71 * kl, 2); $('#r-cos').textContent = fmt(Math.min(100, 27 * kl + t * .02), 0) + ' %';
+    ORDL.forEach((id, i) => { const v = L.find((l) => l[0] === id)[3]; $('#lb-' + id).style.width = v * 100 * ease(kl * 1.5 - i * .05) + '%'; });
+    const kd = q('z-lote'); $('#l-ndvi').textContent = fmt(.61 * kd, 2); $('#l-rinde').textContent = fmt(32 * kd) + ' qq/ha';
+    const n = Math.max(2, Math.round(NV.length * kd)), pts = NV.slice(0, n).map((v, i) => [i / (NV.length - 1) * 320, 78 - (v - .35) / .5 * 70]);
+    $('#curva').innerHTML = `<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#A3E635"/><stop offset=".7" stop-color="#FBBF24"/><stop offset="1" stop-color="#F87171"/></linearGradient></defs>
+      <path d="M${pts.map((p) => p.join(' ')).join(' L')} L${pts[pts.length - 1][0]} 84 L0 84Z" fill="url(#cg)" opacity=".16"/>
+      <path d="M${pts.map((p) => p.join(' ')).join(' L')}" stroke="url(#cg)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="5" fill="#F87171" stroke="#fff" stroke-width="2"/>
+      <text x="0" y="82" font-family="Mono" font-size="9" fill="#8FA08A">siembra</text><text x="320" y="82" text-anchor="end" font-family="Mono" font-size="9" fill="#8FA08A">hoy</text>`;
+    const kc = q('z-clima'); D.forEach((_, i) => { const k = ease(kc * 1.6 - i * .08); const e = $('#di-' + i); e.style.opacity = k; e.style.transform = `translateY(${(1 - k) * 8}px)`; }); $('#ll').textContent = fmt(412 * kc) + ' mm';
+    const km = q('z-maq'); $('#m1').textContent = fmt(41 * km + Math.sin(t * 2.3) * .6 * km, 1); $('#m2').textContent = fmt(12.8 * km, 1); $('#m3').textContent = fmt(86 * km + t * .05); $('#m4').textContent = fmt(Math.min(99, av * 100) * km);
+    const kp = q('z-merc'); P.forEach(([, s, v], i) => { $('#pc-' + i).innerHTML = `<path d="${spk(s, kp)}" stroke="${i === 2 ? '#F87171' : '#A3E635'}" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>`; $('#pv-' + i).textContent = fmt(v * kp); });
+    $('#ind').style.width = 78 * kp + '%';
+    const ks = q('z-silos'); $('#st').textContent = fmt(6840 * ks); $('#sb1').style.width = 76 * ks + '%'; $('#sb2').style.width = 88 * ks + '%'; $('#sb3').style.width = 34 * ks + '%';
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+  const escribir = (nodo, txt, cps) => new Promise((r) => { let i = 0; const f = () => { nodo.innerHTML = txt.slice(0, ++i) + '<span class="cursor"></span>'; i < txt.length ? setTimeout(f, 1000 / cps) : (nodo.textContent = txt, r()); }; f(); });
+  window.demo = {
+    capa(c) { capa = c; document.querySelectorAll('#capas span').forEach((s) => s.classList.toggle('on', s.dataset.c === c)); },
+    recorrida() {
+      if (recorrida > 0) return; recorrida = ahora();
+      $('#ia').classList.add('ok'); $('#ia-t').textContent = '✓ Recorrida enviada';
+      $('#ia-p').innerHTML = 'Le mandé a <b>Raúl</b> por WhatsApp el mapa con los <b>4 puntos para revisar</b> mañana a las 7:00. Si confirma chinches, la pulverizadora puede entrar <b>hoy de 18 a 23 h</b>.';
+      $('#ia-b').textContent = '✓ Raúl la recibió';
+    },
+    async preguntar(p = '¿Conviene vender la soja ahora o esperar?', r = 'Hoy la soja está en <b>USD 318</b>, un 2,1 % arriba en la semana. Con 36 qq/ha estimados, vender el <b>30 % ahora</b> asegura cubrir todos los costos de la campaña y deja el resto para esperar la cosecha. No es una recomendación de inversión.') {
+      await escribir($('#preg-t'), p, 22);
+      setTimeout(() => { const rs = $('#resp'), rt = $('#resp-t'); rt.innerHTML = ''; rs.classList.add('ver'); setTimeout(() => escribir(rt, r.replace(/<\/?b>/g, ''), 48).then(() => { rt.innerHTML = r; }), 300); }, 400);
+    },
+    cerrar() { $('#resp').classList.remove('ver'); },
+  };
+  document.querySelectorAll('#capas span').forEach((s) => s.addEventListener('click', () => demo.capa(s.dataset.c)));
+  $('#ia-b').addEventListener('click', () => demo.recorrida());
+  $('#preg').addEventListener('click', () => { if (!$('#resp').classList.contains('ver')) demo.preguntar(); else demo.cerrar(); });
+  const ajustar = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#lienzo').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', ajustar); ajustar();
+})();
+</script>
+<script src="../comun/conexiones.js"></script><script src="../comun/atajos.js"></script><script src="../comun/menu.js"></script><script>Menu.montar({items:".nav span"})</script>
+<script>Conexiones.montar({fuentes:[['Imágenes satelitales','satelite'],['Monitor de cosecha','gps'],['Estación meteorológica','clima'],['Precios de granos','mercado'],['Sensores de silos','silo']],centro:'surco',color:'#4D7C0F',color2:'#84CC16',tema:'oscuro'});</script>
+</body></html>

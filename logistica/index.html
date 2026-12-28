@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rumbo · Torre de control · Distribuidora del Sur (demo)</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-900-normal.woff2);font-weight:900}
+@font-face{font-family:Mono;src:url(fonts/jbmono-500.woff2)}
+:root{
+  --fondo:linear-gradient(rgba(246,238,228,.50),rgba(226,214,200,.62)),url(img/puerto-fondo.jpg) center/cover;
+  --marco:rgba(38,26,16,.46); --marco-tx:#FFF8F0; --marco-mu:rgba(255,240,225,.58);
+  --lamina:rgba(255,247,238,.20); --s1:rgba(255,251,246,.58); --s2:rgba(255,255,255,.74); --s3:rgba(255,255,255,.92);
+  --line:rgba(255,255,255,.55); --tx:#17110B; --tx2:#4F4436; --mu:#8D8070;
+  --nar:#FF5B14; --nar2:#FF8A3D; --okl:rgba(22,163,74,.14); --warnl:rgba(217,119,6,.15); --badl:rgba(225,29,72,.13);
+  --sh:inset 0 1px 0 rgba(255,255,255,.65),0 20px 44px -26px rgba(60,35,15,.45);
+  --blur:blur(26px) saturate(135%); --blur-l:blur(46px) saturate(125%);
+}
+body.noche{
+  --fondo:linear-gradient(rgba(6,8,14,.55),rgba(4,6,10,.72)),url(img/puerto-fondo.jpg) center/cover;
+  --marco:rgba(4,6,12,.55); --lamina:rgba(255,255,255,.04); --s1:rgba(255,255,255,.07); --s2:rgba(255,255,255,.10); --s3:rgba(255,255,255,.16);
+  --line:rgba(255,255,255,.13); --tx:#F6F1EA; --tx2:#CFC4B6; --mu:#8F8576; --sh:inset 0 1px 0 rgba(255,255,255,.10),0 20px 44px -26px rgba(0,0,0,.7);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;background:#2a2017}
+#wrap{position:fixed;inset:0;overflow:hidden;background:var(--fondo);transition:background .8s}
+#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.zona,.card,.fl,.chip,.tab,.kpi{transition:background-color .7s,color .7s,border-color .7s,opacity .45s,filter .45s}
+.zona{position:absolute;border-radius:24px;background:var(--s1);border:1px solid var(--line);box-shadow:var(--sh)}
+#lienzo.con-foco .zona:not(.foco){opacity:.3;filter:blur(2px) saturate(.6)}
+.mono{font-family:Mono}
+.rot{font-family:Mono;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mu)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;background:var(--s2);font-size:12.5px;font-weight:700;color:var(--tx2);white-space:nowrap}
+.chip .d{width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-ok{color:#0E7A35;background:var(--okl)}.c-warn{color:#93560A;background:var(--warnl)}.c-bad{color:#B0123B;background:var(--badl)}
+body.noche .c-ok{color:#4ADE80}body.noche .c-warn{color:#FBBF24}body.noche .c-bad{color:#FB7185}
+h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.cab{display:flex;align-items:center;gap:8px}
+.cab .der{margin-left:auto;display:flex;gap:6px;align-items:center}
+.sk>*{transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.sk.cargando>*{opacity:0;transform:translateY(8px)}
+.sk::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .45s;
+  background:linear-gradient(100deg,rgba(255,255,255,.18) 30%,rgba(255,255,255,.45) 50%,rgba(255,255,255,.18) 70%);background-size:300% 100%}
+.sk.cargando::after{opacity:1;animation:brillo 1.3s linear infinite}
+@keyframes brillo{from{background-position:100% 0}to{background-position:-60% 0}}
+/* menú */
+#z-menu{left:16px;top:16px;width:264px;height:1048px;background:var(--marco);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);color:var(--marco-tx);padding:20px 16px;display:flex;flex-direction:column;border-color:rgba(255,255,255,.14)}
+.logo{display:flex;align-items:center;gap:11px;padding:2px 6px}
+.logo b{font-size:25px;font-weight:900;letter-spacing:-1.2px}
+.esp{margin-top:18px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10)}
+.esp i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#3B2A1C,#5A3B22);display:grid;place-items:center;font:900 12px Inter;color:#FFB38A;font-style:normal}
+.esp div{flex:1}.esp b{display:block;font-size:13.5px;font-weight:800}.esp span{font-size:11.5px;color:var(--marco-mu);font-weight:600}
+.bus{margin-top:12px;height:40px;border-radius:12px;background:rgba(0,0,0,.18);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13.5px;color:var(--marco-mu);font-weight:600}
+.bus kbd{margin-left:auto;font:500 11px Mono;background:rgba(255,255,255,.1);padding:3px 6px;border-radius:6px}
+.sec{margin:20px 10px 6px;font:500 10.5px Mono;letter-spacing:1.6px;text-transform:uppercase;color:var(--marco-mu)}
+.it{display:flex;align-items:center;gap:11px;height:42px;padding:0 12px;border-radius:13px;font-size:14.5px;font-weight:700;color:rgba(255,248,240,.86)}
+.it svg{width:18px;height:18px;flex:none;opacity:.9}
+.it.on{background:rgba(255,255,255,.94);color:#17110B;box-shadow:0 6px 16px -8px rgba(0,0,0,.4)}
+.it .n{margin-left:auto;font:500 11.5px Mono;color:var(--marco-mu)}
+.it .al{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--nar);color:#fff;font:800 11.5px Inter;display:grid;place-items:center;padding:0 6px}
+.dep{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 40px;font-size:13px;font-weight:600;color:rgba(255,248,240,.78)}
+.dep i{width:7px;height:7px;border-radius:50%}
+.dep span{margin-left:auto;font:500 11px Mono;color:var(--marco-mu)}
+.ia-mini{margin-top:auto;border-radius:18px;padding:14px;background:radial-gradient(120% 120% at 0% 0%,#FF8A3D,transparent 60%),radial-gradient(120% 120% at 100% 100%,#FF2E63,transparent 60%),#FF5B14;color:#fff}
+.ia-mini b{display:block;font-size:14px;font-weight:900}.ia-mini span{display:block;font-size:12px;font-weight:600;opacity:.92;margin-top:3px;line-height:1.35}
+.noche-t{margin-top:12px;display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:13.5px;font-weight:700;cursor:pointer}
+.tog{margin-left:auto;width:42px;height:24px;border-radius:12px;background:rgba(255,255,255,.2);position:relative;transition:background .5s}
+.tog::after{content:'';position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .5s cubic-bezier(.3,.8,.2,1)}
+body.noche .tog{background:var(--nar)}body.noche .tog::after{transform:translateX(18px)}
+.usr{margin-top:8px;display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:rgba(255,255,255,.07)}
+.usr i{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#E9B18C,#B5714A);display:grid;place-items:center;font:800 13px Inter;color:#fff;font-style:normal}
+.usr b{display:block;font-size:13.5px;font-weight:800}.usr span{font-size:11.5px;color:var(--marco-mu);font-weight:600}
+/* lámina y barra */
+#lamina{position:absolute;left:296px;top:16px;width:1608px;height:1048px;border-radius:28px;background:var(--lamina);backdrop-filter:var(--blur-l);-webkit-backdrop-filter:var(--blur-l);border:1px solid var(--line);box-shadow:var(--sh)}
+#z-barra{left:312px;top:30px;width:1576px;height:56px;background:transparent;border:0;box-shadow:none;display:flex;align-items:center;gap:12px;z-index:5}
+.migas{font-size:14px;font-weight:700;color:var(--mu)}.migas b{color:var(--tx)}
+.tabs{margin-left:22px;display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--s1);border:1px solid var(--line)}
+.tab{height:36px;padding:0 16px;border-radius:99px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--tx2)}
+.tab.on{background:var(--tx);color:#fff}
+body.noche .tab.on{background:#fff;color:#111}
+.preg{margin-left:auto;width:420px;height:46px;border-radius:99px;background:var(--s2);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 6px 0 16px;font-size:14px;color:var(--mu);font-weight:600;position:relative;cursor:pointer}
+.preg .ia{margin-left:auto;height:34px;padding:0 13px;border-radius:99px;background:linear-gradient(120deg,#FF5B14,#FF2E63 60%,#8B5CF6);color:#fff;font:800 12.5px Inter;display:flex;align-items:center;white-space:nowrap}
+.preg .txt{white-space:nowrap;overflow:hidden;color:var(--tx)}
+.preg .ph{color:var(--mu)}
+.cursor{display:inline-block;width:2px;height:16px;background:currentColor;vertical-align:-3px;margin-left:1px}
+#resp{position:absolute;right:0;top:58px;width:420px;border-radius:22px;padding:16px 18px;background:rgba(255,253,250,.97);backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 30px 60px -20px rgba(40,20,5,.45);font-size:14.5px;line-height:1.45;font-weight:600;color:var(--tx);opacity:0;transform:translateY(-8px) scale(.98);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);z-index:20;pointer-events:none}
+#resp.ver{opacity:1;transform:none}
+body.noche #resp{background:rgba(24,19,14,.96)}
+body.noche .fl.sel{background:rgba(255,91,20,.16)}
+#resp .q{font-size:12px;color:var(--mu);margin-bottom:8px;font-weight:700}
+#resp b{color:var(--nar)}
+.fecha{font:500 13px Mono;color:var(--tx2);background:var(--s1);border:1px solid var(--line);height:46px;padding:0 14px;border-radius:99px;display:flex;align-items:center}
+.campana{width:46px;height:46px;border-radius:50%;background:var(--s1);border:1px solid var(--line);display:grid;place-items:center;position:relative}
+.campana::after{content:'';position:absolute;right:11px;top:11px;width:9px;height:9px;border-radius:50%;background:var(--nar)}
+.demo{font:500 11px Mono;letter-spacing:1.4px;background:var(--tx);color:#fff;padding:0 12px;height:30px;border-radius:9px;display:flex;align-items:center}
+body.noche .demo{background:#fff;color:#111}
+/* flota */
+#z-flota{left:312px;top:100px;width:316px;height:948px;padding:18px 14px}
+.filtros{display:flex;gap:6px;margin:12px 0 10px}
+.filtros span{height:28px;padding:0 11px;border-radius:99px;font-size:12.5px;font-weight:700;background:var(--s2);color:var(--tx2);display:flex;align-items:center}
+.filtros span.on{background:var(--tx);color:#fff}
+body.noche .filtros span.on{background:#fff;color:#111}
+.fl{display:flex;gap:11px;align-items:center;padding:9px;border-radius:18px;border:1.5px solid transparent;margin-bottom:5px;cursor:pointer}
+.fl.sel{background:var(--s3);border-color:var(--nar);box-shadow:0 12px 26px -16px rgba(255,91,20,.6)}
+.th{width:92px;height:58px;border-radius:13px;background:#D6D2CB;position:relative;overflow:hidden;flex:none}
+.th img{position:absolute;left:50%;top:55%;height:118%;transform:translate(-50%,-50%)}
+.fl .q{flex:1;min-width:0}.fl b{display:block;font-size:14px;font-weight:800}
+.fl small{display:block;font:500 11px Mono;color:var(--mu);margin-top:3px}
+.fl .est{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:11.5px;font-weight:700;color:var(--tx2)}
+.fl .est i{width:7px;height:7px;border-radius:50%}
+/* camión */
+#z-camion{left:644px;top:100px;width:872px;height:500px;padding:24px 26px;overflow:hidden}
+.c-tit{display:flex;align-items:flex-start;gap:14px}
+.c-tit h1{font-size:54px;font-weight:900;letter-spacing:-2.6px;line-height:.95}
+.c-tit .sub{font-size:14.5px;color:var(--mu);font-weight:700;margin-top:8px}
+.ocup{margin-left:auto;text-align:right}
+.ocup .pct{font-size:54px;font-weight:900;letter-spacing:-2.5px;line-height:.95;font-variant-numeric:tabular-nums}
+.ocup .pct em{font-style:normal;font-size:22px;color:var(--mu)}
+.ocup .sl{width:230px;height:6px;border-radius:3px;background:var(--s2);margin:10px 0 6px auto;position:relative}
+.ocup .sl i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,var(--tx2),var(--nar))}
+.ocup .sl b{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:4px solid var(--nar)}
+.ocup small{font:500 11px Mono;color:var(--mu)}
+.specs{display:flex;gap:22px;margin-top:16px;align-items:center}
+.specs div{font-size:12.5px;color:var(--mu);font-weight:700;display:flex;align-items:center;gap:7px}
+.specs b{color:var(--tx);font-weight:800}
+.escena{position:absolute;left:26px;right:26px;bottom:22px;height:300px;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse 70% 80% at 50% 40%,#E7E4DE,#CFCAC2)}
+.escena img{position:absolute;left:50%;bottom:-6px;height:118%;transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%)}
+.etq{position:absolute;display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);font-size:12.5px;font-weight:800;color:#17110B;box-shadow:0 8px 20px -10px rgba(0,0,0,.4)}
+.etq::before{content:'';position:absolute;left:50%;bottom:-18px;width:1.5px;height:18px;background:rgba(255,255,255,.9)}
+.etq i{width:7px;height:7px;border-radius:50%;background:var(--nar)}
+/* carga */
+#z-carga{left:644px;top:614px;width:872px;height:208px;padding:18px 20px;display:grid;grid-template-columns:1.25fr 1fr 1fr 1.2fr;gap:12px}
+.card{border-radius:18px;background:var(--s2);padding:14px 16px;position:relative}
+.card .t{font-size:12.5px;font-weight:800;color:var(--tx2);display:flex;align-items:center;gap:6px}
+.card .t span{margin-left:auto;font:500 11px Mono;color:var(--mu)}
+.plano{display:flex;gap:4px;margin-top:14px;height:110px;align-items:stretch}
+.plano div{flex:1;border-radius:7px;position:relative;overflow:hidden;background:repeating-linear-gradient(135deg,rgba(0,0,0,.05) 0 6px,transparent 6px 12px);border:1.5px solid rgba(0,0,0,.08)}
+body.noche .plano div{background:repeating-linear-gradient(135deg,rgba(255,255,255,.06) 0 6px,transparent 6px 12px);border-color:rgba(255,255,255,.1)}
+.plano div i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,var(--nar2),var(--nar));border-radius:5px}
+.plano div.cab-c{flex:.55;background:var(--tx);border:0}
+.sc-n{font-size:34px;font-weight:900;letter-spacing:-1.4px;margin-top:10px;font-variant-numeric:tabular-nums}
+.sc-n em{font-style:normal;font-size:15px;color:var(--mu);margin-left:2px}
+.sc-k{font:500 11.5px Mono;color:var(--mu);margin-top:2px}
+.ticks{display:flex;gap:3px;margin-top:12px}.ticks i{flex:1;height:22px;border-radius:3px;background:var(--s1);border:1px solid rgba(0,0,0,.05)}.ticks i.on{background:var(--tx)}
+.card.hot{background:linear-gradient(150deg,#FF8A3D,#FF5B14 60%,#E8430B);color:#fff}
+.card.hot .t,.card.hot .sc-k,.card.hot .t span,.card.hot .sc-n em{color:rgba(255,255,255,.88)}
+.card.hot .ticks i{background:rgba(255,255,255,.25);border:0}.card.hot .ticks i.on{background:#fff}
+.frio{display:grid;grid-template-columns:1fr 1fr;gap:10px 10px;margin-top:12px}
+.frio div small{display:block;font-size:11px;font-weight:700;color:var(--mu)}
+.frio div b{font-size:22px;font-weight:900;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+/* kpis */
+#z-kpis{left:644px;top:836px;width:872px;height:212px;padding:18px 20px}
+.kgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
+.kpi{border-radius:18px;background:var(--s2);padding:13px 14px;height:142px;position:relative}
+.kpi small{font-size:12px;font-weight:700;color:var(--mu);display:block;line-height:1.25;height:30px}
+.kpi b{display:block;font-size:30px;font-weight:900;letter-spacing:-1.2px;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi b em{font-style:normal;font-size:13px;color:var(--mu);margin-left:2px;letter-spacing:0}
+.var{display:inline-flex;height:22px;padding:0 8px;border-radius:99px;font-size:11.5px;font-weight:800;align-items:center;margin-top:6px}
+.var.up{background:var(--okl);color:#0E7A35}.var.dn{background:var(--badl);color:#B0123B}
+body.noche .var.up{color:#4ADE80}body.noche .var.dn{color:#FB7185}
+.spark{position:absolute;right:12px;bottom:14px;width:70px;height:30px}
+/* mapa */
+#z-mapa{left:1532px;top:100px;width:356px;height:356px;padding:12px;background:#121214;border-color:rgba(255,255,255,.08);overflow:hidden;color:#fff}
+.mapa-f{position:absolute;inset:12px;border-radius:16px;overflow:hidden;background:#1a1a1d}
+.mapa-f img{position:absolute;left:50%;top:50%;width:190%;transform:translate(-58%,-46%);filter:invert(1) grayscale(1) brightness(.62) contrast(1.35)}
+.mapa-f svg{position:absolute;inset:0;width:100%;height:100%}
+.m-top{position:absolute;left:24px;top:24px;right:24px;display:flex;gap:6px;align-items:center;z-index:2}
+.m-top .chip{background:rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(8px)}
+.m-top .vivo{margin-left:auto;background:rgba(22,163,74,.25);color:#86EFAC}
+.m-bot{position:absolute;left:24px;right:24px;bottom:24px;border-radius:16px;background:rgba(20,20,22,.72);backdrop-filter:blur(12px);padding:12px 14px;display:flex;align-items:center;gap:12px;z-index:2;border:1px solid rgba(255,255,255,.08)}
+.m-bot .cara{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#8AA1C1,#4E6385);display:grid;place-items:center;font:800 13px Inter;flex:none}
+.m-bot b{display:block;font-size:13.5px;font-weight:800}.m-bot span{font-size:11.5px;color:#A8A29A;font-weight:600}
+.m-bot .eta{margin-left:auto;text-align:right}.m-bot .eta b{font-size:18px;font-weight:900}.m-bot .eta span{color:#FB7185}
+/* alerta */
+#z-alerta{left:1532px;top:470px;width:356px;height:300px;padding:20px;overflow:hidden;color:#fff;border-color:rgba(255,255,255,.2);
+  background:radial-gradient(110% 80% at 0% 0%,#FF9A52 0%,transparent 55%),radial-gradient(100% 90% at 100% 15%,#FF2E63 0%,transparent 60%),radial-gradient(120% 100% at 50% 115%,#7C3AED 0%,transparent 60%),#FF5B14;transition:background .9s,opacity .45s,filter .45s}
+#z-alerta.ok{background:radial-gradient(110% 80% at 0% 0%,#4ADE80 0%,transparent 55%),radial-gradient(100% 90% at 100% 15%,#10B981 0%,transparent 60%),radial-gradient(120% 100% at 50% 115%,#0E7490 0%,transparent 60%),#059669}
+.grano{position:absolute;inset:0;opacity:.2;mix-blend-mode:overlay;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#z-alerta .chip{background:rgba(255,255,255,.2);color:#fff}
+.al-n{position:relative;font-size:84px;font-weight:900;letter-spacing:-4.5px;line-height:.9;margin-top:12px;font-variant-numeric:tabular-nums}
+.al-n em{font-style:normal;font-size:24px;letter-spacing:-.5px;margin-left:4px}
+.al-t{position:relative;font-size:14px;line-height:1.4;font-weight:600;margin-top:8px;color:rgba(255,255,255,.95)}
+.al-t b{font-weight:900}
+.al-b{position:absolute;left:20px;right:20px;bottom:18px;height:48px;border-radius:15px;background:#fff;color:#17110B;font:800 14.5px Inter;display:flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer}
+/* alarmas */
+#z-alarmas{left:1532px;top:784px;width:356px;height:264px;padding:18px 16px}
+.alr{display:flex;gap:11px;align-items:center;padding:8px 6px}
+.alr+.alr{border-top:1px solid var(--line)}
+.alr .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font-size:14px}
+.alr b{display:block;font-size:13px;font-weight:800;line-height:1.2}.alr span{font:500 11px Mono;color:var(--mu)}
+.alr .h{margin-left:auto;font:500 11px Mono;color:var(--mu)}
+.pie{position:absolute;left:312px;top:1053px;font-size:10.5px;color:rgba(255,255,255,.8);font-weight:600}
+</style></head><body>
+<main id="wrap"><div id="lienzo">
+ <div id="lamina"></div>
+ <aside class="zona" id="z-menu">
+  <div class="logo">
+   <svg width="40" height="40" viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A52"/><stop offset=".55" stop-color="#FF5B14"/><stop offset="1" stop-color="#E23A0B"/></linearGradient></defs>
+    <rect width="40" height="40" rx="12" fill="url(#lg)"/><path d="M11 27.5 L20.5 12.5 H25.5 L16 27.5 Z" fill="#fff"/><path d="M19.5 27.5 L29 12.5 H31 L21.5 27.5 Z" fill="#fff" opacity=".55"/><circle cx="12.5" cy="13.5" r="2.4" fill="#fff"/></svg>
+   <b>rumbo</b></div>
+  <div class="esp"><i>DS</i><div><b>Distribuidora del Sur</b><span>3 depósitos · 8 unidades</span></div><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".6"><path d="M7 10l5 5 5-5"/></svg></div>
+  <div class="bus"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Buscar…<kbd>⌘K</kbd></div>
+  <div class="sec">Operación</div>
+  <div class="it on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Torre de control</div>
+  <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Mapa en vivo</div>
+  <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Flota<span class="n">8</span></div>
+  <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8"/></svg>Entregas<span class="n">214</span></div>
+  <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 100-6M22 21c0-3-2-5-5-5"/></svg>Clientes</div>
+  <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 004 0"/></svg>Alertas<span class="al" id="m-al">4</span></div>
+  <div class="it"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reportes</div>
+  <div class="sec">Depósitos</div>
+  <div class="dep"><i style="background:#FF5B14"></i>Centro<span>4</span></div>
+  <div class="dep"><i style="background:#16A34A"></i>Norte<span>2</span></div>
+  <div class="dep"><i style="background:#8B5CF6"></i>Puerto<span>2</span></div>
+  <div class="ia-mini"><b>✦ Asistente IA</b><span>Mira las 8 unidades y te avisa antes de que algo llegue tarde.</span></div>
+  <div class="noche-t"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></svg>Modo noche<span class="tog"></span></div>
+  <div class="usr"><i>SP</i><div><b>Sofía Paredes</b><span>Jefa de operaciones</span></div></div>
+ </aside>
+ <header class="zona" id="z-barra">
+  <div class="migas">Flota / <b>Camión 07</b></div>
+  <div class="tabs"><span class="tab">Resumen</span><span class="tab on">Carga</span><span class="tab">Ruta</span><span class="tab">Documentos</span><span class="tab">Mantenimiento</span></div>
+  <div class="preg" id="preg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="txt" id="preg-t"><span class="ph">Preguntale a la IA sobre el reparto…</span></span><span class="ia">✦ IA</span>
+   <div id="resp"><div class="q">✦ Respuesta de la IA</div><div id="resp-t"></div></div></div>
+  <div class="fecha" id="fecha">Lun 28 dic · 10:42</div>
+  <div class="campana"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 004 0"/></svg></div>
+  <span class="demo">DEMO · DATOS FICTICIOS</span>
+ </header>
+ <section class="zona sk cargando" id="z-flota">
+  <div class="cab"><h2>Flota</h2><span class="chip">8 unidades</span><div class="der"><span class="chip c-ok"><i class="d"></i>6 en ruta</span></div></div>
+  <div class="filtros"><span class="on">Todas</span><span>En ruta</span><span>Frío</span><span>En depósito</span></div>
+  <div id="flota"></div>
+ </section>
+ <section class="zona sk cargando" id="z-camion">
+  <div class="c-tit"><div><h1 id="c-nom">Camión 07</h1><div class="sub">Scania R 450 · Semirremolque refrigerado · 13,6 m</div></div>
+   <div class="ocup"><div class="pct"><span id="o-pct">0</span><em>%</em></div><div class="sl"><i id="o-bar" style="width:0"></i><b id="o-pt" style="left:0"></b></div><small>Cargado · 18.420 de 22.000 kg</small></div></div>
+  <div class="specs"><div>Patente <b>AE 482 KD</b></div><div>Chofer <b>Martín Ríos</b></div><div>Odómetro <b class="mono" id="c-km">184.230 km</b></div><div>Service <b>en 5.800 km</b></div><span class="chip c-bad" id="c-est"><i class="d"></i>Demorado +25 min</span></div>
+  <div class="escena"><img id="c-img" src="img/camion-carga-r.png" alt="">
+   <span class="etq" id="e1" style="left:33%;top:22px"><i></i>Lácteos · 22 pallets</span>
+   <span class="etq" id="e2" style="left:58%;top:22px"><i style="background:#3B82F6"></i>Congelados · 12</span>
+   <span class="etq" id="e3" style="left:79%;top:52px"><i style="background:#9CA3AF"></i>Libre · 2,3 m</span></div>
+ </section>
+ <section class="zona sk cargando" id="z-carga">
+  <div class="card"><div class="t">Carga por sección<span>13,6 m</span></div>
+   <div class="plano"><div class="cab-c"></div><div><i id="p1" style="height:0"></i></div><div><i id="p2" style="height:0"></i></div><div><i id="p3" style="height:0"></i></div><div><i id="p4" style="height:0"></i></div></div></div>
+  <div class="card hot"><div class="t">Sección 1<span>adelante</span></div><div class="sc-n"><span id="s1">0</span><em>%</em></div><div class="sc-k">6.200 kg · eje 11,4 t</div><div class="ticks" id="tk1"></div></div>
+  <div class="card"><div class="t">Sección 2<span>atrás</span></div><div class="sc-n"><span id="s2">0</span><em>%</em></div><div class="sc-k">5.700 kg · eje 9,8 t</div><div class="ticks" id="tk2"></div></div>
+  <div class="card"><div class="t">❄ Unidad de frío<span class="chip c-ok" style="height:22px;font-size:11px;margin-left:auto"><i class="d"></i>OK</span></div>
+   <div class="frio"><div><small>Zona delantera</small><b id="t1">0</b><b style="font-size:13px;color:var(--mu)"> °C</b></div><div><small>Zona trasera</small><b id="t2">0</b><b style="font-size:13px;color:var(--mu)"> °C</b></div>
+    <div><small>Puertas</small><b style="font-size:15px">Cerradas</b></div><div><small>Compresor</small><b style="font-size:15px">Encendido</b></div></div></div>
+ </section>
+ <section class="zona sk cargando" id="z-kpis">
+  <div class="cab"><h2>Indicadores del día</h2><div class="der"><span class="rot">Actualizado hace 1 min</span></div></div>
+  <div class="kgrid">
+   <div class="kpi"><small>Entregas a tiempo y completas (OTIF)</small><b><span id="k1">0</span><em>%</em></b><span class="var up">▲ 3,1</span><svg class="spark" id="sp1"></svg></div>
+   <div class="kpi"><small>Ocupación promedio de la flota</small><b><span id="k2">0</span><em>%</em></b><span class="var up">▲ 6</span><svg class="spark" id="sp2"></svg></div>
+   <div class="kpi"><small>Costo por kilómetro</small><b><em style="margin:0 2px 0 0">$</em><span id="k3">0</span></b><span class="var up">▼ 8 %</span><svg class="spark" id="sp3"></svg></div>
+   <div class="kpi"><small>Kilómetros vacíos (sin carga)</small><b><span id="k4">0</span><em>%</em></b><span class="var up">▼ 2,4</span><svg class="spark" id="sp4"></svg></div>
+   <div class="kpi"><small>Consumo de gasoil</small><b><span id="k5">0</span><em>L/100 km</em></b><span class="var dn">▲ 1,2</span><svg class="spark" id="sp5"></svg></div>
+  </div>
+ </section>
+ <section class="zona sk cargando" id="z-mapa">
+  <div class="mapa-f"><img src="img/mapa-web.jpg" alt=""><svg viewBox="0 0 332 332" id="m-svg"></svg></div>
+  <div class="m-top"><span class="chip">Seguimiento</span><span class="chip mono">AE 482 KD</span><span class="chip vivo">● En vivo</span></div>
+  <div class="m-bot"><span class="cara">MR</span><div><b>Martín Ríos</b><span>Av. Los Álamos · 38 km/h</span></div><div class="eta"><b>11:20</b><br><span id="m-eta2">+25 min</span></div></div>
+ </section>
+ <section class="zona sk cargando" id="z-alerta">
+  <div class="grano"></div>
+  <div class="cab" style="position:relative"><span class="chip">✦ La IA detectó</span><div class="der"><span class="chip" id="al-h">Hace 2 min</span></div></div>
+  <div class="al-n" id="al-n">+25<em>min</em></div>
+  <div class="al-t" id="al-t">Corte en Av. Los Álamos. <b>3 entregas</b> no llegan a su ventana horaria. El <b>camión 04</b> está a 1,8 km y tiene lugar.</div>
+  <button class="al-b" id="al-b">Pasar las 3 entregas al 04 →</button>
+ </section>
+ <section class="zona sk cargando" id="z-alarmas">
+  <div class="cab"><h2>Alarmas</h2><div class="der"><span class="chip c-bad" id="al-cant"><i class="d"></i>4 activas</span></div></div>
+  <div style="margin-top:8px" id="alarmas"></div>
+ </section>
+ <div class="pie">Distribuidora del Sur y rumbo son ficticias · datos de ejemplo para mostrar cómo funciona.</div>
+</div></main>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const T0 = performance.now(), ahora = () => (performance.now() - T0) / 1000;
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const fmt = (n, d = 0) => n.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const FL = [
+    ['07', 'Scania R 450 · Frío', '13,6 m · 22 t', 'camion-carga-r', 'bad', 'Demorado · Ruta Norte'],
+    ['04', 'Iveco Daily 70C', '6,2 m · 4,2 t', 'utilitario', 'ok', 'En hora · Centro'],
+    ['12', 'Volvo FH 500', 'Tractor · 40 t', 'tractor', 'ok', 'En hora · Puerto'],
+    ['09', 'Mercedes Atego', '8,5 m · 9 t', 'camion', 'warn', 'Ajustado · P. Industrial'],
+    ['02', 'Renault Master', 'Furgón · 1,6 t', 'furgon', 'ok', 'En hora · Zona Oeste'],
+    ['11', 'Iveco Daily 70C', '6,2 m · 4,2 t', 'utilitario', 'ok', 'En hora · Puerto'],
+    ['05', 'Renault Master', 'Furgón · 1,6 t', 'furgon', 'ok', 'En depósito · Centro'],
+    ['14', 'Volvo FH 500', 'Tractor · 40 t', 'tractor', 'ok', 'En hora · Ruta 9'],
+  ];
+  const COL = { ok: '#16A34A', warn: '#D97706', bad: '#E11D48' };
+  $('#flota').innerHTML = FL.map(([id, m, d, img, e, z]) => `<div class="fl${id === '07' ? ' sel' : ''}" id="fl-${id}"><div class="th"><img src="img/${img}.png" alt=""></div><div class="q"><b>Camión ${id}</b><small>${m}</small><small>${d}</small><div class="est"><i style="background:${COL[e]}"></i>${z}</div></div></div>`).join('');
+  const ticks = (id, on) => $(id).innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('');
+  ticks('#tk1', 0); ticks('#tk2', 0);
+  const AL = [
+    ['bad', '⏱', 'Entrega fuera de ventana', '3 clientes · camión 07', '10:40'],
+    ['warn', '⛽', 'Caída de gasoil anormal', 'Camión 12 · −38 L en 4 min', '10:12'],
+    ['bad', '⏸', 'Parada no prevista · 22 min', 'Camión 14 · Ruta 9 km 41', '09:58'],
+    ['ok', '📄', 'VTV vence en 9 días', 'Camión 02', 'ayer'],
+  ];
+  const BG = { bad: 'var(--badl)', warn: 'var(--warnl)', ok: 'var(--okl)' };
+  $('#alarmas').innerHTML = AL.map(([c, ic, t, s, h], i) => `<div class="alr" id="alr-${i}"><span class="ic" style="background:${BG[c]}">${ic}</span><div><b>${t}</b><span>${s}</span></div><span class="h">${h}</span></div>`).join('');
+  const SP = { sp1: [80, 84, 83, 87, 86, 89, 91, 94], sp2: [70, 72, 78, 75, 80, 83, 85, 87], sp3: [520, 500, 495, 470, 460, 440, 430, 412], sp4: [15, 14, 13, 12, 12, 10, 10, 9], sp5: [29, 30, 29.5, 30.8, 31, 30.6, 31.2, 31.4] };
+  const sparkPath = (v, k) => { const mn = Math.min(...v), mx = Math.max(...v); return v.slice(0, Math.max(2, Math.round(v.length * k))).map((x, i) => `${i ? 'L' : 'M'}${(i / (v.length - 1) * 70).toFixed(1)} ${(26 - (x - mn) / (mx - mn || 1) * 22).toFixed(1)}`).join(' '); };
+  const ms = $('#m-svg');
+  ms.innerHTML = `<defs><filter id="gl"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+   <path id="m-hecho" d="M40 260 C 80 240, 90 200, 130 180 S 170 150, 196 132" stroke="#FF5B14" stroke-width="4" fill="none" stroke-linecap="round" filter="url(#gl)"/>
+   <path d="M196 132 C 220 116, 250 110, 270 84 S 290 60, 296 52" stroke="rgba(255,255,255,.5)" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="2 7"/>
+   <circle cx="40" cy="260" r="6" fill="#fff"/><circle cx="296" cy="52" r="7" fill="none" stroke="#fff" stroke-width="2.5"/>
+   <g transform="translate(212 121)"><circle id="m-onda" r="10" fill="rgba(225,29,72,.35)"/><circle r="5.5" fill="#E11D48" stroke="#fff" stroke-width="2"/></g>
+   <g id="m-cam"><circle r="13" fill="#FF5B14" opacity=".25"/><circle r="8" fill="#FF5B14" stroke="#fff" stroke-width="2.5"/></g>`;
+  const mh = $('#m-hecho'), Lh = mh.getTotalLength(); mh.setAttribute('stroke-dasharray', Lh);
+  const ORDEN = [['z-flota', .35], ['z-camion', .6], ['z-carga', .95], ['z-mapa', 1.1], ['z-alerta', 1.3], ['z-kpis', 1.45], ['z-alarmas', 1.6]];
+  const desde = Object.fromEntries(ORDEN);
+  ORDEN.forEach(([id, t]) => setTimeout(() => document.getElementById(id).classList.remove('cargando'), t * 1000));
+  document.querySelectorAll('.fl').forEach((f, i) => { f.style.opacity = 0; f.style.transform = 'translateX(-14px)'; setTimeout(() => { f.style.transition = 'opacity .45s, transform .55s cubic-bezier(.2,.7,.2,1), background-color .5s, border-color .5s'; f.style.opacity = 1; f.style.transform = 'none'; }, 500 + i * 70); });
+  document.querySelectorAll('.alr').forEach((f, i) => { f.style.opacity = 0; setTimeout(() => { f.style.transition = 'opacity .45s'; f.style.opacity = 1; }, 1750 + i * 90); });
+  let reasig = -1;
+  function cuadro() {
+    const t = ahora(), q = (id, d = 1.3, x = .2) => ease((t - desde[id] - x) / d);
+    const kc = q('z-camion', 1.6, .1);
+    $('#c-img').style.transform = `translateX(calc(-50% + ${((1 - kc) * -900).toFixed(1)}px))`;
+    const oc = 83 * q('z-camion', 1.5, .5);
+    $('#o-pct').textContent = fmt(oc); $('#o-bar').style.width = oc + '%'; $('#o-pt').style.left = oc + '%';
+    ['e1', 'e2', 'e3'].forEach((e, i) => { const k = ease((t - desde['z-camion'] - 1.4 - i * .15) / .5); const el = document.getElementById(e); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 8}px)`; });
+    $('#c-km').textContent = fmt(184230 + Math.floor(t * .4)) + ' km';
+    const kg = q('z-carga');
+    [[72, 'p1'], [94, 'p2'], [88, 'p3'], [41, 'p4']].forEach(([v, id], i) => $('#' + id).style.height = v * ease(kg * 1.4 - i * .12) + '%');
+    $('#s1').textContent = fmt(72 * kg); $('#s2').textContent = fmt(94 * kg); ticks('#tk1', Math.round(7 * kg)); ticks('#tk2', Math.round(9 * kg));
+    $('#t1').textContent = fmt(-18.2 * kg, 1); $('#t2').textContent = fmt(-17.6 * kg, 1);
+    const kk = q('z-kpis');
+    $('#k1').textContent = fmt(94.2 * kk, 1); $('#k2').textContent = fmt(87 * kk); $('#k3').textContent = fmt(412 * kk); $('#k4').textContent = fmt(9 * kk, 1); $('#k5').textContent = fmt(31.4 * kk, 1);
+    for (const k in SP) document.getElementById(k).innerHTML = `<path d="${sparkPath(SP[k], kk)}" stroke="#FF5B14" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const km = q('z-mapa', 1.6);
+    mh.setAttribute('stroke-dashoffset', Lh * (1 - km));
+    const pt = mh.getPointAtLength(Lh * km); $('#m-cam').setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+    const o = (t * .9) % 1; $('#m-onda').setAttribute('r', 6 + o * 16); $('#m-onda').setAttribute('opacity', 1 - o);
+    $('#fecha').textContent = 'Lun 28 dic · 10:' + String(42 + Math.floor(t / 60)).padStart(2, '0');
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+  const escribir = (nodo, txt, cps) => new Promise((r) => { let i = 0; const f = () => { nodo.innerHTML = txt.slice(0, ++i) + '<span class="cursor"></span>'; i < txt.length ? setTimeout(f, 1000 / cps) : (nodo.textContent = txt, r()); }; f(); });
+  window.demo = {
+    reasignar() {
+      if (reasig > 0) return; reasig = ahora();
+      $('#z-alerta').classList.add('ok'); $('#al-h').textContent = '✓ Resuelto';
+      $('#al-n').innerHTML = '12:05<em>hs</em>';
+      $('#al-t').innerHTML = 'Las <b>3 entregas</b> pasaron al <b>camión 04</b> y llegan <b>antes de su ventana</b>. Avisé a los tres clientes por WhatsApp.';
+      $('#al-b').textContent = '✓ Reasignadas al camión 04';
+      $('#c-est').className = 'chip c-warn'; $('#c-est').innerHTML = '<i class="d"></i>Sin entregas en riesgo';
+      $('#m-eta2').textContent = '−3 entregas'; $('#m-eta2').style.color = '#86EFAC';
+      $('#alr-0').style.opacity = .35; $('#al-cant').innerHTML = '<i class="d"></i>3 activas'; $('#m-al').textContent = '3';
+    },
+    async preguntar(p = '¿Cuánto gastamos en gasoil esta semana?', r = 'Esta semana van <b>$ 1.284.000</b> en gasoil, un <b>6 % más</b> que la anterior. Casi la mitad de la suba es del camión 12: perdió 38 litros en 4 minutos el jueves. Te sugiero revisarlo.') {
+      const tx = $('#preg-t'); await escribir(tx, p, 22);
+      setTimeout(() => { const rs = $('#resp'), rt = $('#resp-t'); rt.innerHTML = ''; rs.classList.add('ver'); setTimeout(() => escribir(rt, r.replace(/<\/?b>/g, ''), 48).then(() => { rt.innerHTML = r; }), 300); }, 400);
+    },
+    cerrar() { $('#resp').classList.remove('ver'); $('#preg-t').innerHTML = '<span class="ph">Preguntale a la IA sobre el reparto…</span>'; },
+    noche(v = !document.body.classList.contains('noche')) { document.body.classList.toggle('noche', v); },
+    seleccionar(id) { document.querySelectorAll('.fl').forEach((f) => f.classList.toggle('sel', f.id === 'fl-' + id)); },
+  };
+  $('#al-b').addEventListener('click', () => demo.reasignar());
+  $('#preg').addEventListener('click', () => { if (!$('#resp').classList.contains('ver')) demo.preguntar(); else demo.cerrar(); });
+  document.querySelector('.noche-t').addEventListener('click', () => demo.noche());
+  document.querySelectorAll('.fl').forEach((f) => f.addEventListener('click', () => demo.seleccionar(f.id.slice(3))));
+  const ajustar = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#lienzo').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', ajustar); ajustar();
+})();
+</script>
+<script src="../comun/conexiones.js"></script><script src="../comun/atajos.js"></script>
+<script>Conexiones.montar({fuentes:[['GPS de los camiones','gps'],['Sensores de frío','frio'],['Facturación y pedidos','erp'],['WhatsApp de clientes','chat'],['Planilla de rutas','planilla']],centro:'rumbo',color:'#FF5B14',color2:'#FF2E63',tema:'claro'});</script>
+</body></html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>rumbo · celular</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-900-normal.woff2);font-weight:900}
+@font-face{font-family:Mono;src:url(fonts/jbmono-500.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:390px;height:844px;overflow:hidden}
+body{font-family:Inter,sans-serif;color:#F6F1EA;background:linear-gradient(rgba(6,8,14,.62),rgba(4,6,10,.86)),url(img/puerto-fondo.jpg) 30% center/cover;-webkit-font-smoothing:antialiased}
+#wrap{position:relative;width:390px;height:844px}
+#lienzo{position:absolute;left:0;top:0;width:390px;height:844px}
+.sb{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font:600 15px Inter}
+.sb i{display:inline-block;width:24px;height:11px;border-radius:3px;border:1.5px solid #fff;position:relative;margin-left:6px}
+.sb i:after{content:'';position:absolute;inset:1.5px;right:5px;background:#fff;border-radius:1px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 6px}
+.lg{display:flex;align-items:center;gap:9px;font:900 24px Inter;letter-spacing:-1px}
+.lg b{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#FF8A3D,#FF5B14);display:grid;place-items:center;box-shadow:0 8px 20px -6px #FF5B14}
+.lg b:after{content:'';width:12px;height:12px;border:3px solid #fff;border-radius:50%;border-right-color:transparent;transform:rotate(-45deg)}
+.av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font:800 13px Inter;position:relative}
+.av em{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:50%;background:#FF2E63;font:800 10px Inter;font-style:normal;display:grid;place-items:center}
+.hola{padding:6px 20px 12px;font:500 14px Inter;color:#CFC4B6}.hola b{color:#fff;font-weight:800}
+.card{margin:0 14px 12px;border-radius:24px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blur(26px) saturate(135%);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 20px 44px -26px rgba(0,0,0,.7);position:relative;overflow:hidden}
+.kp{display:grid;grid-template-columns:1fr 1fr 1fr;padding:14px 6px}
+.kp div{text-align:center;border-right:1px solid rgba(255,255,255,.1)}.kp div:last-child{border:0}
+.kp b{display:block;font:900 24px Inter;letter-spacing:-1px;font-variant-numeric:tabular-nums}.kp span{font:600 11px Inter;color:#8F8576}
+.kp .up{color:#86EFAC}
+/* alerta */
+#al{padding:18px;color:#fff;border-color:rgba(255,255,255,.22);background:radial-gradient(110% 80% at 0% 0%,#FF9A52 0%,transparent 55%),radial-gradient(100% 90% at 100% 15%,#FF2E63 0%,transparent 60%),radial-gradient(120% 100% at 50% 115%,#7C3AED 0%,transparent 60%),#FF5B14;transition:background .9s}
+#al.ok{background:radial-gradient(110% 80% at 0% 0%,#4ADE80 0%,transparent 55%),radial-gradient(100% 90% at 100% 15%,#10B981 0%,transparent 60%),radial-gradient(120% 100% at 50% 115%,#0E7490 0%,transparent 60%),#059669}
+.ch{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:13px;background:rgba(255,255,255,.2);font:800 12px Inter}
+.cab{display:flex;justify-content:space-between}
+#al-n{font:900 64px Inter;letter-spacing:-3.5px;line-height:.9;margin-top:12px;font-variant-numeric:tabular-nums}
+#al-n em{font-style:normal;font-size:20px;letter-spacing:-.4px;margin-left:4px}
+#al-t{font:600 14.5px/1.4 Inter;margin-top:8px}
+#al-b{margin-top:14px;width:100%;height:50px;border-radius:16px;border:0;background:#fff;color:#C2410C;font:900 15px Inter;letter-spacing:-.3px;box-shadow:0 12px 26px -10px rgba(0,0,0,.45);transition:transform .15s,background .4s,color .4s}
+#al.ok #al-b{color:#047857}
+#al-b.pres{transform:scale(.95)}
+/* mini mapa */
+.mapa{height:150px;background:url(img/mapa-web.jpg) 58% 45%/260% auto;position:relative}
+.mapa:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(5,7,12,.75))}
+.mapa .pin{position:absolute;width:16px;height:16px;border-radius:50%;background:#FF5B14;border:3px solid #fff;box-shadow:0 0 0 0 rgba(255,91,20,.6);animation:onda 1.6s infinite}
+.mapa .pin.v{background:#22C55E;animation:none}
+@keyframes onda{to{box-shadow:0 0 0 18px rgba(255,91,20,0)}}
+.mapa .et{position:absolute;left:14px;bottom:10px;z-index:2;font:800 14px Inter}.mapa .et span{display:block;font:600 11px Inter;color:#CFC4B6}
+.lista{padding:6px 14px 8px}
+.fila{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.fila:last-child{border:0}
+.fila img{width:52px;height:36px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+.fila b{font:800 14px Inter;display:block}.fila span{font:600 12px Inter;color:#8F8576}
+.fila .e{margin-left:auto;font:800 11px Inter;padding:4px 9px;border-radius:10px;background:rgba(22,163,74,.2);color:#86EFAC}
+.fila .e.w{background:rgba(255,91,20,.22);color:#FFB08A}
+/* noti push */
+#push{position:absolute;left:10px;right:10px;top:10px;z-index:50;border-radius:22px;padding:12px 14px;display:flex;gap:11px;align-items:center;background:rgba(40,40,46,.78);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 40px -12px rgba(0,0,0,.7);transform:translateY(-130%);transition:transform .55s cubic-bezier(.2,.9,.25,1.15)}
+#push.ver{transform:translateY(0)}
+#push .ic{width:38px;height:38px;flex:none;border-radius:10px;background:linear-gradient(135deg,#25D366,#128C7E);display:grid;place-items:center}
+#push b{font:800 13.5px Inter;display:flex;justify-content:space-between}#push b em{font:500 12px Inter;color:#aaa;font-style:normal}
+#push p{font:500 13px/1.3 Inter;color:#E8E8EA;margin-top:2px}
+.tab{position:absolute;left:0;right:0;bottom:0;height:78px;display:flex;justify-content:space-around;padding-top:12px;background:rgba(6,8,14,.7);backdrop-filter:blur(24px);border-top:1px solid rgba(255,255,255,.08)}
+.tab div{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 10px Inter;color:#8F8576}.tab div.a{color:#FF8A3D}
+.tab i{width:22px;height:22px;border-radius:7px;border:2px solid currentColor}
+.tab:after{content:'';position:absolute;bottom:8px;left:50%;width:134px;height:5px;border-radius:3px;background:#fff;transform:translateX(-50%)}
+#dedo{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.8);z-index:60;opacity:0;transform:scale(1.4);transition:opacity .25s,transform .25s;pointer-events:none}
+#dedo.ver{opacity:1;transform:scale(1)}
+</style></head><body>
+<div id="wrap"><div id="lienzo">
+ <div class="sb"><span>10:42</span><span>●●● <i></i></span></div>
+ <div class="top"><div class="lg"><b></b>rumbo</div><div class="av">DS<em id="nb">4</em></div></div>
+ <div class="hola">Buen día, <b>Martín</b> · 18 camiones en ruta</div>
+ <section class="card kp" id="z-kp"><div><b>94%</b><span>A tiempo</span></div><div><b>$ 812</b><span>Costo / km</span></div><div><b class="up">−3%</b><span>Km vacíos</span></div></section>
+ <section class="card" id="al">
+  <div class="cab"><span class="ch">✦ La IA detectó</span><span class="ch" id="al-h">Ahora</span></div>
+  <div id="al-n">+25<em>min</em></div>
+  <div id="al-t">Corte en Av. Los Álamos. <b>3 entregas</b> del camión 07 no llegan a su horario. El <b>camión 04</b> está a 1,8 km y tiene lugar.</div>
+  <button id="al-b">Pasar las 3 entregas al 04 →</button>
+ </section>
+ <section class="card" id="z-mapa"><div class="mapa"><div class="pin" id="p7" style="left:46%;top:38%"></div><div class="pin v" style="left:62%;top:58%"></div><div class="et">Camión 07 · detenido<span>Av. Los Álamos · hace 6 min</span></div></div>
+  <div class="lista">
+   <div class="fila"><img src="img/camion-carga-r.png"><div><b>Camión 04</b><span>A 1,8 km · 62 % de carga</span></div><span class="e">Libre</span></div>
+   <div class="fila"><img src="img/furgon.png"><div><b>Furgón 11</b><span>Zona norte · 4 entregas</span></div><span class="e">En ruta</span></div>
+  </div>
+ </section>
+ <div class="tab"><div class="a"><i></i>Hoy</div><div><i></i>Flota</div><div><i></i>Alertas</div><div><i></i>IA</div></div>
+ <div id="push"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg></div><div style="flex:1"><b>WhatsApp · Lácteos Ruiz <em>ahora</em></b><p>Perfecto, gracias por avisar. Los esperamos 12:05 👍</p></div></div>
+ <div id="dedo"></div>
+</div></div>
+<script>
+const $ = (s) => document.querySelector(s);
+window.demo = {
+  tocar() {
+    const b = $('#al-b').getBoundingClientRect(), d = $('#dedo');
+    d.style.left = (b.x + b.width * .62 - 27) + 'px'; d.style.top = (b.y + b.height / 2 - 27) + 'px';
+    d.classList.add('ver'); setTimeout(() => $('#al-b').classList.add('pres'), 180);
+    setTimeout(() => { $('#al-b').classList.remove('pres'); d.classList.remove('ver'); demo.resolver(); }, 420);
+  },
+  resolver() {
+    $('#al').classList.add('ok'); $('#al-h').textContent = '✓ Resuelto';
+    $('#al-n').innerHTML = '12:05<em>hs</em>';
+    $('#al-t').innerHTML = 'Las <b>3 entregas</b> pasaron al <b>camión 04</b> y llegan a horario. Avisé a los clientes por WhatsApp.';
+    $('#al-b').textContent = '✓ Reasignadas al camión 04'; $('#nb').textContent = '3';
+    setTimeout(() => $('#push').classList.add('ver'), 900);
+    setTimeout(() => $('#push').classList.remove('ver'), 3600);
+  },
+};
+</script>
+</body></html>

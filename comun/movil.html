@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=390">
+<title>Versión celular</title>
+<!-- Uso: movil.html#planta | #agro | #finanzas | #clara   ·   demo.tocar() toca el botón de la alerta -->
+<style>
+@font-face{font-family:Inter;src:url(../logistica/fonts/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(../logistica/fonts/inter-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(../logistica/fonts/inter-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Inter;src:url(../logistica/fonts/inter-latin-900-normal.woff2);font-weight:900}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:390px;height:844px;overflow:hidden}
+body{font-family:Inter,sans-serif;color:var(--tx);background:var(--fondo);-webkit-font-smoothing:antialiased}
+#wrap{position:relative;width:390px;height:844px}#lienzo{position:absolute;inset:0}
+.sb{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 8px;font:600 15px Inter}
+.sb i{display:inline-block;width:24px;height:11px;border-radius:3px;border:1.5px solid currentColor;position:relative;margin-left:6px}
+.sb i:after{content:'';position:absolute;inset:1.5px;right:5px;background:currentColor;border-radius:1px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:10px 20px 6px}
+.lg{display:flex;align-items:center;gap:9px;font:900 24px Inter;letter-spacing:-1px}
+.lg b{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--a2),var(--a));box-shadow:0 8px 20px -6px var(--a);display:grid;place-items:center;color:var(--abt);font:900 15px Inter}
+.av{width:34px;height:34px;border-radius:50%;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;font:800 13px Inter;position:relative}
+.av em{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:50%;background:#FF2E63;color:#fff;font:800 10px Inter;font-style:normal;display:grid;place-items:center}
+.hola{padding:6px 20px 12px;font:500 14px Inter;color:var(--tx2)}.hola b{color:var(--tx);font-weight:800}
+.card{margin:0 14px 12px;border-radius:24px;background:var(--s1);border:1px solid var(--line);backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blur(26px) saturate(135%);box-shadow:var(--sh);position:relative;overflow:hidden}
+.kp{display:grid;grid-template-columns:1fr 1fr 1fr;padding:14px 6px}
+.kp div{text-align:center;border-right:1px solid var(--line)}.kp div:last-child{border:0}
+.kp b{display:block;font:900 22px Inter;letter-spacing:-1px;font-variant-numeric:tabular-nums}.kp span{font:600 11px Inter;color:var(--mu)}
+.kp .bad{color:var(--bad)}.kp .ok{color:var(--ok)}
+#al{padding:18px;color:#fff;border-color:rgba(255,255,255,.22);background:var(--g-mal);transition:background .9s}
+#al.ok{background:var(--g-bien)}
+.ch{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:13px;background:rgba(255,255,255,.2);font:800 12px Inter}
+.cab{display:flex;justify-content:space-between}
+#al-n{font:900 60px Inter;letter-spacing:-3.2px;line-height:.92;margin-top:12px;font-variant-numeric:tabular-nums}
+#al-n em{font-style:normal;font-size:20px;letter-spacing:-.4px;margin-left:4px}
+#al-t{font:600 14.5px/1.4 Inter;margin-top:8px}
+#al-b{margin-top:14px;width:100%;height:50px;border-radius:16px;border:0;background:#fff;color:var(--btn);font:900 14.5px Inter;letter-spacing:-.3px;box-shadow:0 12px 26px -10px rgba(0,0,0,.45);transition:transform .15s}
+#al.ok #al-b{color:#047857}#al-b.pres{transform:scale(.95)}
+.media{height:150px;background-size:cover;background-position:center;position:relative}
+.media:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(5,7,12,.78))}
+.media .et{position:absolute;left:14px;bottom:10px;z-index:2;font:800 14px Inter;color:#fff}.media .et span{display:block;font:600 11px Inter;color:rgba(255,255,255,.75)}
+.media .pin{position:absolute;right:18px;top:16px;z-index:2;height:24px;padding:0 10px;border-radius:12px;background:var(--bad);color:#fff;font:800 11px/24px Inter}
+.lista{padding:6px 14px 8px}
+.fila{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.fila:last-child{border:0}
+.fila .im{width:46px;height:36px;border-radius:10px;background-size:cover;background-position:center;flex:none;display:grid;place-items:center;font:900 13px Inter;color:#fff}
+.fila b{font:800 14px Inter;display:block}.fila span{font:600 12px Inter;color:var(--mu)}
+.fila .e{margin-left:auto;font:800 11px Inter;padding:4px 9px;border-radius:10px;background:rgba(34,197,94,.18);color:var(--ok);white-space:nowrap}
+.fila .e.w{background:rgba(251,146,60,.2);color:var(--warn)}
+#push{position:absolute;left:10px;right:10px;top:10px;z-index:50;border-radius:22px;padding:12px 14px;display:flex;gap:11px;align-items:center;background:rgba(40,40,46,.8);color:#fff;backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 40px -12px rgba(0,0,0,.7);transform:translateY(-130%);transition:transform .55s cubic-bezier(.2,.9,.25,1.15)}
+#push.ver{transform:translateY(0)}
+#push .ic{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center}
+#push b{font:800 13.5px Inter;display:flex;justify-content:space-between;gap:8px}#push b em{font:500 12px Inter;color:#aaa;font-style:normal}
+#push p{font:500 13px/1.3 Inter;color:#E8E8EA;margin-top:2px}
+.tab{position:absolute;left:0;right:0;bottom:0;height:78px;display:flex;justify-content:space-around;padding-top:12px;background:var(--tabbg);backdrop-filter:blur(24px);border-top:1px solid var(--line)}
+.tab div{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 10px Inter;color:var(--mu)}.tab div.a{color:var(--a)}
+.tab i{width:22px;height:22px;border-radius:7px;border:2px solid currentColor}
+.tab:after{content:'';position:absolute;bottom:8px;left:50%;width:134px;height:5px;border-radius:3px;background:var(--tx);transform:translateX(-50%)}
+#dedo{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(255,255,255,.85);z-index:60;opacity:0;transform:scale(1.4);transition:opacity .25s,transform .25s;pointer-events:none}
+#dedo.ver{opacity:1;transform:scale(1)}
+</style></head><body>
+<div id="wrap"><div id="lienzo">
+ <div class="sb"><span>10:42</span><span>●●● <i></i></span></div>
+ <div class="top"><div class="lg"><b id="lg-i"></b><span id="lg-t"></span></div><div class="av"><span id="av"></span><em id="nb">4</em></div></div>
+ <div class="hola" id="hola"></div>
+ <section class="card kp" id="z-kp"></section>
+ <section class="card" id="al">
+  <div class="cab"><span class="ch" id="al-c"></span><span class="ch" id="al-h">Ahora</span></div>
+  <div id="al-n"></div><div id="al-t"></div><button id="al-b"></button>
+ </section>
+ <section class="card" id="z-media"></section>
+ <div class="tab" id="tab"></div>
+ <div id="push"><div class="ic" id="pu-ic"></div><div style="flex:1"><b><span id="pu-a"></span><em>ahora</em></b><p id="pu-t"></p></div></div>
+ <div id="dedo"></div>
+</div></div>
+<script>
+const WA = '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2z"/></svg>';
+const MAIL = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>';
+const BANCO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/></svg>';
+const OSC = { tx: '#F4F5F8', tx2: '#C9CED8', mu: '#8C93A1', s1: 'rgba(255,255,255,.08)', s2: 'rgba(255,255,255,.12)', line: 'rgba(255,255,255,.12)', sh: 'inset 0 1px 0 rgba(255,255,255,.10),0 20px 44px -26px rgba(0,0,0,.7)', tabbg: 'rgba(6,8,14,.7)', ok: '#86EFAC', warn: '#FDBA74', bad: '#FB7185' };
+const CLA = { tx: '#14122B', tx2: '#4B4868', mu: '#77738F', s1: 'rgba(255,255,255,.82)', s2: 'rgba(255,255,255,.9)', line: 'rgba(20,18,43,.08)', sh: '0 20px 44px -26px rgba(40,30,90,.35)', tabbg: 'rgba(255,255,255,.85)', ok: '#059669', warn: '#D97706', bad: '#E11D48' };
+const MAL = 'radial-gradient(110% 80% at 0% 0%,#FF9A52 0%,transparent 55%),radial-gradient(100% 90% at 100% 15%,#FF2E63 0%,transparent 60%),radial-gradient(120% 100% at 50% 115%,#7C3AED 0%,transparent 60%),#F43F5E';
+const BIEN = 'radial-gradient(110% 80% at 0% 0%,#4ADE80 0%,transparent 55%),radial-gradient(100% 90% at 100% 15%,#10B981 0%,transparent 60%),radial-gradient(120% 100% at 50% 115%,#0E7490 0%,transparent 60%),#059669';
+const R = {
+  planta: { t: OSC, a: '#FACC15', a2: '#FDE047', abt: '#1A1400', btn: '#BE123C', fondo: 'linear-gradient(rgba(6,8,12,.7),rgba(4,6,10,.9)),url(../planta/img/fabrica-fondo.jpg) 40% center/cover',
+    marca: 'ritmo', ini: 'r', av: 'PL', hola: 'Buen día, <b>Laura</b> · Turno mañana · 14 máquinas',
+    kp: [['78 %', 'OEE de la planta'], ['1.012', 'Piezas por hora'], ['3', 'Paradas hoy', 'bad']],
+    al: ['✦ La IA predice', '36<em>horas</em>', 'El rodamiento de la <b>inyectora 03</b> se rompe en 36 horas: el motor vibra casi el doble de lo normal.', 'Programar parada de 8 min a las 22 →'],
+    ok: ['22:00<em>hs</em>', 'Parada en el cambio de turno. <b>Rodamiento reservado</b> y mantenimiento avisado. El pedido de Lácteos del Valle no se frena.', '✓ Parada programada'],
+    media: ['../planta/img/inyectora.jpg', 'Inyectora 03 · Engel 350 t', 'Vibración 8,1 mm/s · normal hasta 4,5', 'Alerta'],
+    filas: [['../planta/img/robot.jpg', 'Celda robot 02', 'Produciendo · 98 % del ritmo', 'OK'], ['../planta/img/envases.jpg', 'Pedido Lácteos del Valle', '12.400 de 20.000 bidones', 'A tiempo']],
+    push: [WA, '#25D366', 'WhatsApp · Jorge, mantenimiento', 'Dale, a las 22 lo cambiamos. El rodamiento ya está en el pañol 👍'], tab: ['Planta', 'Máquinas', 'Pedidos', 'IA'] },
+  agro: { t: OSC, a: '#A3E635', a2: '#D9F99D', abt: '#142000', btn: '#B45309', fondo: 'linear-gradient(rgba(6,10,6,.62),rgba(4,8,4,.88)),url(../agro/img/campo.jpg) 55% center/cover',
+    marca: 'surco', ini: 's', av: 'LC', hola: 'Buen día, <b>Ignacio</b> · 3.000 ha · 14 lotes',
+    kp: [['52 ha', 'Con poco vigor', 'bad'], ['41 qq', 'Rinde hoy'], ['13,8 %', 'Humedad grano']],
+    al: ['✦ La IA detectó', 'Lote 4', '<b>52 hectáreas</b> perdieron vigor en diez días. El patrón en la imagen satelital es compatible con <b>chinches</b>.', 'Mandarle la recorrida al encargado →'],
+    ok: ['18 a 23<em>hs</em>', 'La recorrida le llegó a <b>Ramón</b> por WhatsApp con 6 puntos para revisar. Ventana para pulverizar: <b>hoy, sin viento ni lluvia</b>.', '✓ Recorrida enviada'],
+    media: ['../agro/img/soja.jpg', 'Lote 4 · soja de primera', 'Vigor −18 % en 10 días', 'Revisar'],
+    filas: [['../agro/img/cosechadora.jpg', 'Cosechadora 1', 'Lote 9 · 41 qq/ha', 'En vivo'], ['../agro/img/silos.jpg', 'Silobolsa 3', 'Humedad 13,2 %', 'OK']],
+    push: [WA, '#25D366', 'WhatsApp · Ramón, encargado', 'Voy para el lote 4. En 40 minutos te mando las fotos 📸'], tab: ['Campo', 'Lotes', 'Mercado', 'IA'] },
+  finanzas: { t: CLA, a: '#3B2FD9', a2: '#8B5CF6', abt: '#fff', btn: '#BE123C', fondo: 'linear-gradient(180deg,#F4F2FF,#E9E6FB)',
+    marca: 'caudal', ini: 'c', av: 'AS', hola: 'Buen día, <b>Carolina</b> · Alimentos Serranos',
+    kp: [['$ 412 M', 'Caja hoy'], ['+$ 18 M', 'Cobrado hoy', 'ok'], ['Sem. 7', 'Queda en rojo', 'bad']],
+    al: ['✦ La IA avisa', 'Semana 7', 'La caja queda <b>en rojo</b>: se juntan aguinaldos, IVA y la cuota del préstamo. Y el cliente más grande paga a <b>75 días</b>.', 'Ver cómo llegar sin un préstamo →'],
+    ok: ['+$ 46<em>M</em>', 'Cobrando a <b>45 días</b> y subiendo los precios un <b>4 %</b>, la semana 7 queda en verde. Sin pedir un préstamo.', '✓ Semana 7 en verde'],
+    media: ['../finanzas/img/monedas.jpg', 'Cobros en vivo', 'Hoy entraron 9 transferencias', 'En vivo'],
+    filas: [['', 'Distribuidora Norte', '+$ 6,2 M · recién', 'Cobrado', '#10B981'], ['', 'Supermercados Andes', '$ 21 M · vence el viernes', 'Pendiente', '#D97706']],
+    push: [BANCO, '#3B2FD9', 'Banco · Transferencia recibida', 'Distribuidora Norte te transfirió $ 6.240.000'], tab: ['Caja', 'Flujo', 'Clientes', 'IA'] },
+  clara: { t: CLA, a: '#148BEF', a2: '#5DB4FF', abt: '#fff', btn: '#0B6BC4', fondo: 'linear-gradient(180deg,#F3F6FA,#E4ECF6)',
+    marca: 'Clara', ini: 'C', av: 'MB', hola: 'Hola, <b>Pablo</b> · Clara trabajó toda la noche',
+    kp: [['12', 'Reuniones'], ['38', 'Respuestas', 'ok'], ['146', 'Contactos']],
+    al: ['✦ Clara', '10:30<em>hs</em>', '<b>Andrés Molina</b>, de Montacargas Altavista, respondió y quiere reunirse. Te propongo mañana a las 10:30.', 'Agendar en tu calendario →'],
+    ok: ['10:30<em>hs</em>', 'Reunión agendada con <b>Andrés</b> para mañana. Le mandé la invitación y te dejé preparada su ficha.', '✓ Reunión agendada'], bien: 'radial-gradient(110% 80% at 0% 0%,#5DB4FF 0%,transparent 55%),radial-gradient(100% 90% at 100% 15%,#148BEF 0%,transparent 60%),radial-gradient(120% 100% at 50% 115%,#4F46E5 0%,transparent 60%),#148BEF',
+    mal: 'radial-gradient(110% 80% at 0% 0%,#7CC4FF 0%,transparent 55%),radial-gradient(100% 90% at 100% 15%,#4F46E5 0%,transparent 60%),radial-gradient(120% 100% at 50% 115%,#0EA5E9 0%,transparent 60%),#2563EB',
+    media: null,
+    filas: [['', 'Solaria Andes', 'Propuesta lista · espera tu OK', 'Revisar', '#148BEF'], ['', 'Montacargas Altavista', 'Reunión mañana 10:30', 'Agendada', '#10B981'], ['', 'Grupo Litoral', 'Segundo seguimiento enviado', 'En curso', '#8B5CF6']],
+    push: [MAIL, '#EA4335', 'Correo · Andrés Molina', 'Perfecto, nos vemos mañana a las 10:30. Saludos.'], tab: ['Hoy', 'Contactos', 'Agenda', 'Reportes'] },
+};
+const $ = (s) => document.querySelector(s), C = R[location.hash.slice(1)] || R.planta, rs = document.documentElement.style;
+for (const [k, v] of Object.entries(C.t)) rs.setProperty('--' + k, v);
+rs.setProperty('--a', C.a); rs.setProperty('--a2', C.a2); rs.setProperty('--abt', C.abt); rs.setProperty('--btn', C.btn); rs.setProperty('--fondo', C.fondo);
+rs.setProperty('--g-mal', C.mal || MAL); rs.setProperty('--g-bien', C.bien || BIEN);
+$('#lg-i').textContent = C.ini; $('#lg-t').textContent = C.marca; $('#av').textContent = C.av; $('#hola').innerHTML = C.hola;
+$('#z-kp').innerHTML = C.kp.map(([n, l, c]) => `<div><b class="${c || ''}">${n}</b><span>${l}</span></div>`).join('');
+$('#al-c').textContent = C.al[0]; $('#al-n').innerHTML = C.al[1]; $('#al-t').innerHTML = C.al[2]; $('#al-b').textContent = C.al[3];
+const fila = ([im, b, s, e, col]) => `<div class="fila"><div class="im" style="${im ? `background-image:url(${im})` : `background:${col}`}">${im ? '' : b.split(' ').map((w) => w[0]).slice(0, 2).join('')}</div><div><b>${b}</b><span>${s}</span></div><span class="e ${/Pend|Revis|Alert/.test(e) ? 'w' : ''}">${e}</span></div>`;
+$('#z-media').innerHTML = (C.media ? `<div class="media" style="background-image:url(${C.media[0]})"><span class="pin">${C.media[3]}</span><div class="et">${C.media[1]}<span>${C.media[2]}</span></div></div>` : '') + `<div class="lista">${C.filas.map(fila).join('')}</div>`;
+$('#tab').innerHTML = C.tab.map((t, i) => `<div class="${i ? '' : 'a'}"><i></i>${t}</div>`).join('');
+$('#pu-ic').innerHTML = C.push[0]; $('#pu-ic').style.background = C.push[1]; $('#pu-a').textContent = C.push[2]; $('#pu-t').textContent = C.push[3];
+window.demo = {
+  tocar() {
+    const b = $('#al-b').getBoundingClientRect(), d = $('#dedo');
+    d.style.left = (b.x + b.width * .62 - 27) + 'px'; d.style.top = (b.y + b.height / 2 - 27) + 'px';
+    d.classList.add('ver'); setTimeout(() => $('#al-b').classList.add('pres'), 180);
+    setTimeout(() => { $('#al-b').classList.remove('pres'); d.classList.remove('ver'); demo.resolver(); }, 420);
+  },
+  resolver() {
+    $('#al').classList.add('ok'); $('#al-h').textContent = '✓ Resuelto';
+    $('#al-n').innerHTML = C.ok[0]; $('#al-t').innerHTML = C.ok[1]; $('#al-b').textContent = C.ok[2]; $('#nb').textContent = '3';
+    setTimeout(() => $('#push').classList.add('ver'), 900);
+    setTimeout(() => $('#push').classList.remove('ver'), 3800);
+  },
+};
+</script>
+<script src="atajos.js"></script><script>document.getElementById("al-b").addEventListener("click",()=>demo.tocar())</script>
+</body></html>
