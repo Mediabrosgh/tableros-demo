@@ -345,6 +345,7 @@ h2{font-size:19px;font-weight:800;letter-spacing:-.4px}
   const desde = Object.fromEntries(ORDEN);
   ORDEN.forEach(([id, t]) => setTimeout(() => document.getElementById(id).classList.remove('cargando'), t * 1000));
   const posD = (v, a, b) => ((v - a) / (b - a)) * 100;
+  const vivo = (t, s = 1) => t < 3.2 ? 0 : Math.min(1, (t - 3.2) / 2) * (Math.sin(t * .55 * s + s * 3.1) * .6 + Math.sin(t * 1.7 * s + s * 1.3) * .4), vv = (t, base, amp, s) => base * (1 + amp * vivo(t, s));
   function cuadro() {
     const t = ahora(), q = (id, d = 1.3, x = .2) => ease((t - desde[id] - x) / d);
     if (objetivo) { const k = eio((t - simT0) / 2.4); sim = { plazo: simDe.plazo + (objetivo.plazo - simDe.plazo) * k, precio: simDe.precio + (objetivo.precio - simDe.precio) * k, tc: simDe.tc + (objetivo.tc - simDe.tc) * k }; if (k >= 1) objetivo = null; }
@@ -357,7 +358,7 @@ h2{font-size:19px;font-weight:800;letter-spacing:-.4px}
     const okAhora = r.min >= 0 && t > 3, ia = $('#ia');
     if (okAhora) { ia.classList.add('ok'); $('#ia-t').textContent = '✓ La semana ' + (r.mi + 1) + ' queda en verde'; $('#ia-p').innerHTML = 'Cobrando a <b>' + Math.round(sim.plazo) + ' días</b> y con precios <b>+' + fmt(sim.precio, 1) + ' %</b>, la caja nunca baja de <b>' + M(r.min) + '</b>. Te armo el mail para Supermercados del Centro.'; }
     else if (ia.classList.contains('ok')) { ia.classList.remove('ok'); $('#ia-t').textContent = '✦ La IA ve un problema en la semana ' + (r.mi + 1); $('#ia-p').innerHTML = 'Con estos supuestos la caja baja a <b>' + M(r.min) + '</b>. Probá cobrar antes o subir precios.'; }
-    const kr = q('z-rent'); $('#mb').textContent = fmt(31.4 * kr, 1); $('#eb').textContent = fmt(214 * kr);
+    const kr = q('z-rent'); $('#mb').textContent = fmt(vv(t, 31.4, .008, 1.3) * kr, 1); $('#eb').textContent = fmt(vv(t, 214, .006, 1.8) * kr);
     CLI.forEach(([, v], i) => { const e = $('#cl-' + i), w = Math.abs(v) / 25 * 86 * ease(kr * 1.5 - i * .1); e.style.width = w + '%'; e.style.left = v < 0 ? (12 - w) + '%' : '12%'; });
     circuito(t, q('z-circ', 1.4)); feed(t); pulso(t);
     requestAnimationFrame(cuadro);
