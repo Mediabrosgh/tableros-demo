@@ -14,7 +14,7 @@
       const info = Z.map((z) => {
         const x = z.offsetLeft + z.offsetWidth / 2, y = z.offsetTop + z.offsetHeight / 2;
         let dx = x - W / 2, dy = y - H / 2; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
-        if (prim.has(z.id)) { dx = 0; dy = -1; }
+        if (prim.has(z.id) && z.offsetWidth > W * .5) { dx = 0; dy = -1; }   // barra de arriba: baja
         return { z, dx, dy, orden: prim.has(z.id) ? -1 : Math.round(z.offsetTop / 120) * 10000 + z.offsetLeft, trans: z.style.transition };
       }).sort((a, b) => a.orden - b.orden);
       const fuera = (i, d = dist) => { const { z, dx, dy } = i;
