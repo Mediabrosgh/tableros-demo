@@ -166,7 +166,7 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
   <div class="cab"><h2>Recuperación de hoy</h2></div>
   <img class="reloj" src="img3d/reloj.jpg" alt="">
   <div class="anillo"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" stroke="rgba(255,255,255,.1)" stroke-width="11" fill="none"/><circle id="ar" cx="66" cy="66" r="56" stroke="url(#ga)" stroke-width="11" fill="none" stroke-linecap="round" transform="rotate(-90 66 66)" stroke-dasharray="351.9" stroke-dashoffset="351.9"/><defs><linearGradient id="ga" x1="0" x2="1"><stop offset="0" stop-color="#7EE787"/><stop offset="1" stop-color="#C5F04A"/></linearGradient></defs></svg><b id="rec">81%</b><small>LISTO PARA<br>ENTRENAR</small></div>
-  <div class="sync"><span class="mono" style="color:var(--ac)">● RELOJ</span><br>sincronizado hace 4 min</div>
+  <div class="sync"><span class="mono" style="color:var(--ac)">● EN VIVO</span><br>FC <b id="fc" style="color:var(--tx);font-size:15px">64</b> lpm</div><svg id="ecg" width="150" height="40" style="position:absolute;left:166px;top:150px;overflow:visible"></svg>
   <div class="vit"><div><small>Sueño</small><b id="v1">7 h 12</b></div><div><small>VFC</small><b id="v2">58 ms</b></div><div><small>FC reposo</small><b id="v3">52</b></div></div>
  </section>
 
@@ -199,7 +199,7 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
  <section class="zona sk cargando" id="z-km">
   <div class="cab"><span class="rot">Kilómetros</span></div>
   <div class="n" id="km">12,4 <em>km</em></div>
-  <div style="font-size:13px;color:var(--ok);font-weight:700;margin-top:2px">+18 % vs. semana 4</div>
+  <div id="kmv" style="font-size:13px;color:var(--ok);font-weight:700;margin-top:2px">+18 % vs. semana 4</div>
   <div class="mini" id="kmb"></div>
   <img src="img3d/zapa.jpg" alt="">
  </section>
@@ -276,8 +276,10 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
   function cuadro() {
     const t = ahora(), q = (id, d = 1.2, x = .15) => ease((t - desde[id] - x) / d);
     // escaneo del cuerpo: de los pies a la cabeza
-    const ks = (t - .3) / 2.2, sc = $('#scan');
-    if (ks < 1.05) { sc.style.opacity = ks > 0 && ks < 1 ? 1 : 0; sc.style.top = (890 - Math.max(0, ks) * 870) + 'px'; $('#cuerpo').style.clipPath = `inset(${Math.max(0, 100 - Math.max(0, ks) * 100)}% 0 0 0)`; }
+    const ks = (t - .3) / 2.2, sc = $('#scan'), rep = t > 4 ? ((t - 4) % 9) / 2.4 : 9;
+    $('#cuerpo').style.transform = `translateY(${Math.sin(t * .9) * 5}px) scale(${1 + Math.sin(t * 1.3) * .004})`;
+    if (rep < 1) { sc.style.opacity = Math.sin(rep * Math.PI); sc.style.top = (890 - rep * 870) + 'px'; }
+    else if (ks < 1.05) { sc.style.opacity = ks > 0 && ks < 1 ? 1 : 0; sc.style.top = (890 - Math.max(0, ks) * 870) + 'px'; $('#cuerpo').style.clipPath = `inset(${Math.max(0, 100 - Math.max(0, ks) * 100)}% 0 0 0)`; }
     else { sc.style.opacity = 0; $('#cuerpo').style.clipPath = 'none'; }
     $('#piso').style.opacity = ease((t - .2) / .8); $('#piso2').style.transform = `rotate(${t * 8}deg)`; $('#piso2').style.opacity = ease((t - .4) / .8);
     // puntos y etiquetas, a medida que pasa el escaneo
@@ -287,7 +289,8 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
       $('#pt' + i).style.opacity = k; const lb = $('#lb' + i); lb.style.opacity = k; lb.style.transform = `translateX(${(1 - k) * 14 * p.lado}px)`;
       lb.querySelector('.bar i').style.width = p.bar * ease((t - pas - .3) / .9) + '%';
       const ex = p.lado < 0 ? LX['-1'] + 172 : LX['1'], ey = p.ly + 30;
-      ln += `<path d="M${p.x} ${p.y} L${(p.x + ex) / 2 + (p.lado < 0 ? -10 : 10)} ${ey} L${ex} ${ey}" stroke="${p.hot ? '#FF9F43' : 'rgba(197,240,74,.7)'}" stroke-width="1.3" fill="none" stroke-dasharray="400" stroke-dashoffset="${400 * (1 - k)}"/>`;
+      ln += `<path d="M${p.x} ${p.y} L${(p.x + ex) / 2 + (p.lado < 0 ? -10 : 10)} ${ey} L${ex} ${ey}" stroke="${p.hot ? '#FF9F43' : 'rgba(197,240,74,.7)'}" stroke-width="1.3" fill="none" ${k < 1 ? `stroke-dasharray="400" stroke-dashoffset="${400 * (1 - k)}"` : `stroke-dasharray="5 4" stroke-dashoffset="${(-t * 14 * p.lado).toFixed(1)}"`}/>`;
+      if (k >= 1 && rep < 1.2) { const d = Math.abs((890 - rep * 870) - p.y); if (d < 40) lb.style.boxShadow = `0 0 0 1px ${p.hot ? '#FF9F43' : '#C5F04A'}, 0 0 24px -4px ${p.hot ? '#FF9F43' : '#C5F04A'}`; else lb.style.boxShadow = 'none'; }
     });
     $('#lineas').innerHTML = ln;
     const pul = .55 + .45 * Math.abs(Math.sin(t * 1.9)); halo.style.opacity = ease((t - 2.2) / .6) * pul * (foco ? 1.3 : 1); halo.style.transform = `scale(${.85 + pul * .25 + (foco ? .3 : 0)})`;
@@ -297,13 +300,27 @@ h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
     carga(q('z-carga', 1.4)); const kc = q('z-carga'); $('#k1').textContent = fmt(1.12 * kc, 2); $('#k2').textContent = fmt(1840 * kc);
     const kr = q('z-rec', 1.4); $('#ar').setAttribute('stroke-dashoffset', 351.9 * (1 - .81 * kr)); $('#rec').textContent = fmt(81 * kr) + '%'; $('#v2').textContent = fmt(58 * kr) + ' ms'; $('#v3').textContent = fmt(52 * kr);
     const kk = q('z-km'); $('#km').innerHTML = fmt(12.4 * kk, 1) + ' <em>km</em>'; document.querySelectorAll('#kmb i').forEach((b, i) => b.style.height = KM[i] / 12.4 * 100 * ease(kk * 1.6 - i * .1) + '%');
+    // FC en vivo y electro
+    if (t > 2) { $('#fc').textContent = Math.round(64 + Math.sin(t * .7) * 2.5 + Math.sin(t * 2.1) * 1.2); }
+    let e = '', ph = t * 1.1;
+    for (let x = 0; x <= 150; x += 2) { const u = ((x / 150 * 2.4 + ph) % 1); const y = u > .42 && u < .46 ? -16 : u > .46 && u < .5 ? 12 : u > .5 && u < .54 ? -4 : Math.sin(u * 6.28) * 1.5; e += (x ? ' L' : 'M') + x + ' ' + (22 + y).toFixed(1); }
+    $('#ecg').innerHTML = `<path d="${e}" stroke="#C5F04A" stroke-width="2" fill="none" stroke-linejoin="round" opacity="${ease((t - 1.6) / .6)}"/><circle cx="150" cy="22" r="3" fill="#C5F04A"/>`;
+    if (sim) { const k = ease((t - sim) / 1.6); $('#km').innerHTML = fmt(12.4 + 4.1 * k, 1) + ' <em>km</em>'; $('#k3').textContent = k > .5 ? '5 de 5' : '4 de 5'; $('#kmv').textContent = '+' + fmt(18 + 39 * k) + ' % vs. semana 4'; $('#rec').textContent = fmt(81 - 9 * k) + '%'; $('#ar').setAttribute('stroke-dashoffset', 351.9 * (1 - (.81 - .09 * k))); $('#k1').textContent = fmt(1.12 + .06 * k, 2); document.querySelectorAll('#kmb i').forEach((b, i) => b.style.height = (i === 4 ? (12.4 + 4.1 * k) / 16.5 : KM[i] / 16.5) * 100 + '%'); }
     requestAnimationFrame(cuadro);
   }
+  let sim = 0;
   requestAnimationFrame(cuadro);
 
   const escribir = (nodo, txt, cps) => new Promise((r) => { let i = 0; const f = () => { nodo.innerHTML = txt.slice(0, ++i) + '<span class="cursor"></span>'; i < txt.length ? setTimeout(f, 1000 / cps) : (nodo.textContent = txt, r()); }; f(); });
   setTimeout(() => { $('#tu').textContent = '✓ Confirmado'; }, 6500);
+  setTimeout(() => window.demo.simular(), 11000);
   window.demo = {
+    simular() { // llega el trote del sábado desde el reloj
+      if (sim) return; sim = ahora();
+      const h = [...document.querySelectorAll('.dia')][5]; h.classList.remove('hoy'); h.classList.add('ok'); h.querySelector('.es').textContent = '✓ 4,1';
+      h.style.boxShadow = '0 0 0 2px #4ADE80, 0 0 30px -6px #4ADE80'; setTimeout(() => h.style.boxShadow = '', 1800);
+      $('#ia-p').innerHTML = 'Llegó el trote del sábado: <b>4,1 km a 6:05/km</b>, sin dolor. Ya cumplió <b>5 de 5 sesiones</b>. Si el lunes sigue en 2/10, pasa a <b>semana 6</b>.';
+    },
     tocar() { // tocar la rodilla: foco en el cuerpo y en el panel de la rodilla
       foco = !foco; $('#lienzo').classList.toggle('con-foco', !!foco);
       ['z-rod', 'z-cuerpo'].forEach((id) => $('#' + id).classList.toggle('foco', !!foco));
