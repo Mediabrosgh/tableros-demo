@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>pulso · Medicina del deporte (demo)</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-900-normal.woff2);font-weight:900}
+@font-face{font-family:Serif;src:url(fonts/instrument-serif-italic.woff2);font-style:italic}
+@font-face{font-family:Mono;src:url(fonts/jbmono-500.woff2)}
+:root{--ac:#C5F04A;--ac2:#E6FAA8;--hot:#FF9F43;--ok:#4ADE80;--bad:#F87171;
+  --tx:#EEF3F8;--tx2:#C3CEDA;--mu:#8495A8;--line:rgba(255,255,255,.16);
+  --panel:linear-gradient(160deg,rgba(200,220,245,.13),rgba(200,220,245,.04) 45%,rgba(4,8,16,.34));--s1:rgba(255,255,255,.06);--s2:rgba(255,255,255,.11);
+  --sh:inset 0 1.5px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.04),inset 0 -30px 50px -40px rgba(255,255,255,.14),0 34px 70px -30px rgba(0,0,0,.75);--blur:blur(34px) saturate(110%) brightness(.6)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;background:#060A12}
+#wrap{position:fixed;inset:0;overflow:hidden;background:#060A12}
+#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#fondo{position:absolute;inset:0}
+#fondo img{position:absolute;inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px);object-fit:cover;filter:saturate(.9) brightness(.78)}
+#fondo .tono{position:absolute;inset:0;background:radial-gradient(ellipse 34% 60% at 45% 52%,rgba(255,255,255,.06),rgba(6,10,18,.5) 80%),linear-gradient(rgba(6,10,18,.25),rgba(6,10,18,.45))}
+.zona{position:absolute;border-radius:26px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);transition:opacity .45s,filter .45s,box-shadow .45s}
+#lienzo.con-foco .zona:not(.foco):not(#z-barra){opacity:.25;filter:blur(3px) saturate(.6)}
+#lienzo.con-resp #z-rod,#lienzo.con-resp #z-plan{opacity:.35;filter:blur(6px)}
+#z-rod{transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s,box-shadow .45s;transform-origin:100% 0}
+#z-rod.foco{transform:translate(-40px,30px) scale(1.12);z-index:20}
+.zona.foco{box-shadow:var(--sh),0 0 0 2px rgba(255,159,67,.75),0 0 60px -10px rgba(255,159,67,.5)}
+.mono{font-family:Mono}
+.rot{font:500 13px Mono;letter-spacing:1.6px;text-transform:uppercase;color:var(--mu)}
+h2{font-size:18px;font-weight:800;letter-spacing:-.3px}
+.cab{display:flex;align-items:center;gap:8px}.cab .der{margin-left:auto;display:flex;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:99px;background:var(--s2);font-size:14px;font-weight:700;color:var(--tx2);white-space:nowrap;border:1px solid var(--line)}
+.chip .d{width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-ok{color:var(--ok)}.c-hot{color:var(--hot)}.c-ac{background:var(--ac);color:#17210A;border-color:transparent}
+.sk>*{transition:opacity .5s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+.sk.cargando>*{opacity:0;transform:translateY(8px)}
+.demo{font:500 11px Mono;letter-spacing:1.4px;background:var(--ac);color:#17210A;padding:0 11px;height:30px;border-radius:9px;display:flex;align-items:center}
+.cursor{display:inline-block;width:2px;height:16px;background:currentColor;vertical-align:-3px;margin-left:1px}
+
+/* barra */
+#z-barra{z-index:50;left:24px;top:22px;width:1872px;height:70px;border-radius:22px;display:flex;align-items:center;gap:14px;padding:0 12px 0 16px}
+.logo{display:flex;align-items:center;gap:10px}.logo b{font-size:24px;font-weight:900;letter-spacing:-1px}
+.logo i{width:34px;height:34px;border-radius:11px;background:var(--ac);display:grid;place-items:center}
+.est{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:14px;background:var(--s1);border:1px solid var(--line);margin-left:6px;white-space:nowrap}
+.est b{display:block;font-size:13.5px;font-weight:800;line-height:1.1}.est span{font-size:11px;color:var(--mu);font-weight:600}
+.nav{display:flex;gap:4px;margin-left:12px}
+.nav span{height:40px;padding:0 14px;border-radius:12px;display:flex;align-items:center;font-size:14px;font-weight:700;color:var(--tx2);white-space:nowrap}
+.nav span.on{background:var(--ac);color:#17210A}
+.preg{margin-left:auto;width:380px;height:44px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;font-size:13.5px;color:var(--mu);font-weight:600;position:relative;cursor:pointer}
+.preg .ia{margin-left:auto;height:32px;padding:0 12px;border-radius:10px;background:linear-gradient(120deg,var(--ac),#7EE787);color:#17210A;font:900 12px Inter;display:flex;align-items:center;white-space:nowrap}
+.preg .txt{white-space:nowrap;overflow:hidden;color:var(--tx)}
+#resp{position:absolute;right:0;top:54px;width:470px;border-radius:20px;padding:16px 18px;background:rgba(10,14,22,.94);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(197,240,74,.4);box-shadow:0 24px 60px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.8);font-size:14.5px;line-height:1.46;font-weight:600;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);z-index:30;pointer-events:none;color:var(--tx)}
+#resp.ver{opacity:1;transform:none}#resp .q{font-size:12px;color:var(--ac);margin-bottom:8px;font-weight:800}#resp b{color:var(--ac)}
+.usr{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7FA3C8,#38506E);display:grid;place-items:center;font:800 13px Inter;border:2px solid rgba(255,255,255,.2)}
+
+/* paciente */
+#z-pac{left:24px;top:110px;width:420px;height:318px;padding:20px}
+.pac{display:flex;gap:14px;align-items:center;margin-top:14px}
+.pac .av{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#C5F04A,#4ADE80);color:#17210A;display:grid;place-items:center;font:900 20px Inter}
+.pac b{display:block;font-size:21px;font-weight:900;letter-spacing:-.5px}.pac span{font-size:13px;color:var(--tx2);font-weight:600}
+.dx{margin-top:14px;padding:10px 12px;border-radius:14px;background:rgba(255,159,67,.1);border:1px solid rgba(255,159,67,.35);font-size:13.5px;white-space:nowrap;font-weight:700;color:#FFD3A8;display:flex;gap:10px;align-items:center}
+.dx .d{width:8px;height:8px;border-radius:50%;background:var(--hot);box-shadow:0 0 10px var(--hot)}
+.sem{display:flex;align-items:baseline;gap:10px;margin-top:10px}.sem b{font-size:60px;line-height:1;white-space:nowrap;font-weight:900;letter-spacing:-2px}.sem span{white-space:nowrap;font-size:15px;color:var(--tx2);font-weight:700}
+.segs{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}
+.segs i{height:10px;border-radius:4px;background:var(--s2);position:relative;overflow:hidden}
+.segs i b{position:absolute;inset:0;background:var(--ac);transform-origin:left;transform:scaleX(0)}
+.meta{display:flex;justify-content:space-between;margin-top:12px;font-size:13px;color:var(--tx2);font-weight:600}.meta b{color:var(--ac)}
+
+/* carga */
+#z-carga{left:24px;top:444px;width:420px;height:300px;padding:20px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kpis div{border-radius:14px;background:var(--s1);border:1px solid var(--line);padding:9px 10px}
+.kpis small{display:block;font-size:13px;font-weight:700;color:var(--mu)}.kpis b{display:block;font-size:20px;font-weight:900;letter-spacing:-.6px;margin-top:2px}
+
+/* recuperación */
+#z-rec{left:24px;top:760px;width:420px;height:296px;padding:20px;overflow:hidden}
+#z-rec .reloj{position:absolute;right:-6px;top:44px;width:170px;mix-blend-mode:lighten;filter:contrast(1.05);-webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent)}
+.anillo{position:relative;width:132px;height:132px;margin-top:14px}
+.anillo b{position:absolute;left:0;right:0;top:42px;text-align:center;font-size:30px;font-weight:900;letter-spacing:-1.5px}
+.anillo small{position:absolute;left:22px;right:22px;top:80px;text-align:center;font-size:10px;line-height:1.25;color:var(--mu);font-weight:700}
+.vit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.vit div{border-radius:12px;background:var(--s1);border:1px solid var(--line);padding:8px 10px}
+.vit small{display:block;font-size:13px;color:var(--mu);font-weight:700}.vit b{font-size:17px;font-weight:900}
+.sync{position:absolute;left:168px;top:100px;font-size:12px;color:var(--tx2);font-weight:600;line-height:1.45;width:96px}
+
+/* cuerpo */
+#z-cuerpo{left:460px;top:110px;width:776px;height:946px;pointer-events:none}
+#cuerpo{position:absolute;left:98px;top:18px;height:870px;width:auto;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6)) saturate(.95)}
+#rim{position:absolute;left:38px;top:60px;width:700px;height:760px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,170,255,.24),rgba(120,170,255,.08) 55%,transparent)}
+#cabeza{position:absolute;left:338px;top:28px;width:100px;height:130px;border-radius:50%;background:radial-gradient(closest-side,rgba(6,10,18,.5),rgba(6,10,18,.25) 60%,transparent);pointer-events:none}
+#scan{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--ac),transparent);box-shadow:0 0 24px 6px rgba(197,240,74,.45);opacity:0}
+#piso{position:absolute;left:188px;top:848px;width:400px;height:70px;border-radius:50%;border:1.5px solid rgba(197,240,74,.45);box-shadow:0 0 40px rgba(197,240,74,.25),inset 0 0 30px rgba(197,240,74,.2)}
+#piso2{position:absolute;left:238px;top:861px;width:300px;height:44px;border-radius:50%;border:1px dashed rgba(197,240,74,.35)}
+.hud{position:absolute;left:0;top:2px;font:500 13px Mono;letter-spacing:1.6px;color:var(--mu);text-transform:uppercase}
+.hud b{color:var(--ac);font-weight:500}
+#lineas{position:absolute;inset:0;overflow:visible}
+.pto{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:2px solid var(--ac);background:rgba(197,240,74,.25)}
+.pto.hot{border-color:var(--hot);background:rgba(255,159,67,.35);width:26px;height:26px;margin:-13px 0 0 -13px}
+#halo{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,rgba(255,159,67,.65),rgba(255,159,67,.15) 45%,transparent 70%);mix-blend-mode:screen}
+.lab{position:absolute;width:172px;padding:10px 12px;border-radius:14px;background:rgba(8,14,24,.62);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0}
+.lab small{display:block;font:500 13px Mono;letter-spacing:1.3px;text-transform:uppercase;color:var(--mu)}
+.lab b{display:block;font-size:21px;font-weight:900;letter-spacing:-.6px;margin-top:3px}.lab b em{font-style:normal;font-size:13px;color:var(--tx2);font-weight:700;letter-spacing:0}
+.lab .bar{height:5px;border-radius:3px;background:var(--s2);margin-top:7px;overflow:hidden}.lab .bar i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.lab.hot{border-color:rgba(255,159,67,.6);background:rgba(36,20,8,.66)}.lab.hot small{color:#FFC48A}.lab.hot .bar i{background:var(--hot)}
+
+/* rodilla */
+#z-rod{left:1252px;top:110px;width:644px;height:470px;padding:20px;overflow:hidden}
+#z-rod .img{position:absolute;left:-14px;top:56px;width:280px;height:400px;object-fit:cover;object-position:50% 40%;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent),linear-gradient(#000 80%,transparent);-webkit-mask-composite:source-in}
+.flex{position:absolute;left:286px;top:64px;right:20px}
+.flex .gr{display:flex;align-items:baseline;gap:10px}.flex .gr b{font-size:64px;font-weight:900;letter-spacing:-3px;line-height:1}.flex .gr span{font-size:15px;color:var(--tx2);font-weight:700}
+#curva{width:320px;height:220px;margin-top:10px;overflow:visible}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+
+/* plan */
+#z-plan{left:1252px;top:596px;width:644px;height:226px;padding:20px}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:14px}
+.dia{border-radius:15px;background:var(--s1);border:1px solid var(--line);padding:10px 8px;height:142px;position:relative}
+.dia small{font:500 12.5px Mono;letter-spacing:1.2px;color:var(--mu)}
+.dia b{display:block;font-size:15px;font-weight:800;margin-top:5px;line-height:1.2}
+.dia span{display:block;font-size:13.5px;color:var(--tx2);font-weight:600;margin-top:2px}
+.dia .es{position:absolute;left:7px;bottom:9px;height:24px;padding:0 6px;border-radius:7px;font-size:12px;white-space:nowrap;font-weight:800;display:flex;align-items:center}
+.dia.ok .es{background:rgba(74,222,128,.16);color:var(--ok)}
+.dia.hoy{border-color:rgba(197,240,74,.7);background:rgba(197,240,74,.1)}.dia.hoy .es{background:var(--ac);color:#17210A}
+.dia.desc{background:rgba(255,255,255,.03)}.dia.desc b,.dia.desc span{color:#9AA3B2}.dia.desc .es{background:var(--s2);color:var(--tx2)}
+
+/* km + ia */
+#z-km{left:1252px;top:838px;width:270px;height:218px;padding:20px;overflow:hidden}
+#z-km img{position:absolute;right:-34px;bottom:-40px;width:200px;mix-blend-mode:lighten;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent)}
+#z-km .n{font-size:38px;font-weight:900;letter-spacing:-2px;margin-top:10px}#z-km .n em{font-style:normal;font-size:16px;color:var(--tx2);letter-spacing:0}
+#z-km .mini{position:absolute;left:20px;bottom:20px;display:flex;gap:4px;align-items:flex-end;height:36px;width:96px}
+#z-km .mini i{flex:1;border-radius:3px;background:var(--s2)}#z-km .mini i.h{background:var(--ac)}
+#z-ia{left:1538px;top:838px;width:358px;height:218px;padding:18px 20px;transition:box-shadow .5s}
+#z-ia p{font-size:13.5px;line-height:1.5;color:var(--tx2);font-weight:600;margin-top:10px;min-height:84px}#z-ia p b{color:var(--tx)}
+.turno{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 11px;border-radius:13px;background:var(--s1);border:1px solid var(--line);font-size:13px;font-weight:700}
+.turno img{width:22px;height:22px}.turno .es{margin-left:auto;color:var(--ok);font-weight:800;white-space:nowrap}
+#z-ia.ok{box-shadow:var(--sh),0 0 0 2px rgba(74,222,128,.6)}
+</style></head><body>
+<div id="wrap"><div id="lienzo">
+ <div id="fondo"><img src="img3d/fondo-montana.jpg" alt=""><div class="tono"></div></div>
+
+ <header class="zona" id="z-barra">
+  <div class="logo"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#17210A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg></i><b>pulso</b></div>
+  <div class="est"><div><b>Consultorio Dr. Martín Vidal</b><span>Medicina del deporte · 38 pacientes activos</span></div></div>
+  <nav class="nav"><span class="on">Deportistas</span><span>Agenda</span><span>Planes</span><span>Mensajes</span><span>Informes</span></nav>
+  <div class="preg" id="preg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt" id="preg-t">Preguntale a la IA por Tomás…</span><span class="ia">✦ IA</span>
+   <div id="resp"><div class="q" id="resp-q">✦ Respuesta</div><div id="resp-t"></div></div></div>
+  <span class="demo">DEMO</span><div class="usr">MV</div>
+ </header>
+
+ <section class="zona sk cargando" id="z-pac">
+  <div class="cab"><span class="rot">Paciente</span><div class="der"><span class="chip c-ok"><span class="d"></span>Cumple el plan</span></div></div>
+  <div class="pac"><div class="av">TR</div><div><b>Tomás Ríos</b><span>34 años · corredor de montaña · 68 kg</span></div></div>
+  <div class="dx"><span class="d"></span>Esguince de ligamento interno · rodilla der. · grado II</div>
+  <div class="sem"><b id="sem">Semana 5</b><span>de 8 · fuerza</span></div>
+  <div class="segs" id="segs"></div>
+  <div class="meta"><span>Objetivo: <b>volver a correr 10 km</b></span><span class="mono" id="eta">en 3 semanas</span></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-carga">
+  <div class="cab"><h2>Carga de entrenamiento</h2><div class="der"><span class="chip c-ok"><span class="d"></span>Zona segura</span></div></div>
+  <svg id="carga" width="380" height="140" style="margin-top:10px;overflow:visible"></svg>
+  <div class="kpis"><div><small>Ratio A:C</small><b id="k1">1,12</b></div><div><small>Carga semana</small><b id="k2">1.840</b></div><div><small>Sesiones</small><b id="k3">4 de 5</b></div></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-rec">
+  <div class="cab"><h2>Recuperación de hoy</h2></div>
+  <img class="reloj" src="img3d/reloj.jpg" alt="">
+  <div class="anillo"><svg width="132" height="132" viewBox="0 0 132 132"><circle cx="66" cy="66" r="56" stroke="rgba(255,255,255,.1)" stroke-width="11" fill="none"/><circle id="ar" cx="66" cy="66" r="56" stroke="url(#ga)" stroke-width="11" fill="none" stroke-linecap="round" transform="rotate(-90 66 66)" stroke-dasharray="351.9" stroke-dashoffset="351.9"/><defs><linearGradient id="ga" x1="0" x2="1"><stop offset="0" stop-color="#7EE787"/><stop offset="1" stop-color="#C5F04A"/></linearGradient></defs></svg><b id="rec">81%</b><small>LISTO PARA<br>ENTRENAR</small></div>
+  <div class="sync"><span class="mono" style="color:var(--ac)">● RELOJ</span><br>sincronizado hace 4 min</div>
+  <div class="vit"><div><small>Sueño</small><b id="v1">7 h 12</b></div><div><small>VFC</small><b id="v2">58 ms</b></div><div><small>FC reposo</small><b id="v3">52</b></div></div>
+ </section>
+
+ <section class="zona" id="z-cuerpo" style="background:none;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none">
+  <div class="hud">Evaluación · <b>28/12</b> · fuerza y movilidad</div>
+  <div id="rim"></div><div id="piso"></div><div id="piso2"></div>
+  <img id="cuerpo" src="img3d/cuerpo.png" alt="">
+  <div id="cabeza"></div><div id="halo"></div>
+  <div id="scan"></div>
+  <svg id="lineas"></svg>
+  <div id="ptos"></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-rod">
+  <div class="cab"><h2>Rodilla derecha</h2><div class="der"><span class="chip c-hot"><span class="d"></span>En recuperación</span><span class="chip">Semana 5 de 8</span></div></div>
+  <img class="img" src="img3d/rodilla.png" alt="">
+  <div class="flex">
+   <span class="rot">Flexión</span>
+   <div class="gr"><b id="fx">118°</b><span style="line-height:1.35">meta 135°<br><span style="color:var(--ok)">+4° esta semana</span></span></div>
+   <svg id="curva"></svg>
+   <div class="chips"><span class="chip">Dolor <b style="color:var(--ok);margin-left:4px" id="dol">2/10</b><span style="color:var(--mu)">era 6</span></span><span class="chip">Hinchazón: no</span><span class="chip">Estabilidad 91 %</span></div>
+  </div>
+ </section>
+
+ <section class="zona sk cargando" id="z-plan">
+  <div class="cab"><h2>Plan de esta semana</h2><div class="der"><span class="rot">29/12 – 04/01</span></div></div>
+  <div class="dias" id="dias"></div>
+ </section>
+
+ <section class="zona sk cargando" id="z-km">
+  <div class="cab"><span class="rot">Kilómetros</span></div>
+  <div class="n" id="km">12,4 <em>km</em></div>
+  <div style="font-size:13px;color:var(--ok);font-weight:700;margin-top:2px">+18 % vs. semana 4</div>
+  <div class="mini" id="kmb"></div>
+  <img src="img3d/zapa.jpg" alt="">
+ </section>
+
+ <section class="zona sk cargando" id="z-ia">
+  <div class="cab"><h2>✦ Resumen para la consulta</h2></div>
+  <p id="ia-p">Cumplió <b>4 de 5 sesiones</b>. La flexión subió <b>4°</b> y el dolor bajó a <b>2/10</b>. El cuádriceps derecho todavía rinde un <b>18 % menos</b>: sumar una sesión de fuerza.</p>
+  <div class="turno"><img src="img/whatsapp.svg" alt=""><span>Jue 2/1 · 10:30</span><span class="es" id="tu">Esperando respuesta…</span></div>
+ </section>
+</div></div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), T0 = performance.now(), ahora = () => (performance.now() - T0) / 1000;
+  const ease = (x) => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
+  const fmt = (n, d = 0) => n.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const ORDEN = [['z-pac', .4], ['z-rod', .6], ['z-carga', .8], ['z-plan', 1], ['z-rec', 1.2], ['z-km', 1.35], ['z-ia', 1.5]];
+  const desde = Object.fromEntries(ORDEN);
+  ORDEN.forEach(([id, t]) => setTimeout(() => document.getElementById(id).classList.remove('cargando'), t * 1000));
+
+  // semanas del plan
+  $('#segs').innerHTML = Array.from({ length: 8 }, () => '<i><b></b></i>').join('');
+  // días
+  const DIAS = [['LUN 29', 'Fuerza', 'sentadilla + banda', 'ok', '✓ Hecho'], ['MAR 30', 'Bici', '40 min suave', 'ok', '✓ Hecho'], ['MIÉ 31', 'Descanso', 'movilidad 10 min', 'desc', 'Descanso'], ['JUE 1', 'Trote', '3 km · 6:10/km', 'ok', '✓ 3,2'], ['VIE 2', 'Fuerza', 'una pierna', 'ok', '✓ Hecho'], ['SÁB 3', 'Trote', '4 km · llano', 'hoy', 'Hoy'], ['DOM 4', 'Descanso', 'caminata', 'desc', 'Descanso']];
+  $('#dias').innerHTML = DIAS.map(([d, b, s, c, e]) => `<div class="dia ${c}"><small>${d}</small><b>${b}</b><span>${s}</span><span class="es">${e}</span></div>`).join('');
+  // barras de km
+  const KM = [4.1, 6.3, 7.8, 10.5, 12.4];
+  $('#kmb').innerHTML = KM.map((v, i) => `<i class="${i === 4 ? 'h' : ''}" style="height:0%"></i>`).join('');
+
+  // puntos del cuerpo (coordenadas dentro de #z-cuerpo); lado: -1 etiqueta a la izquierda, 1 a la derecha
+  const S = 870 / 1536, Z = (nx, ny) => ({ x: 98 + nx * S, y: 18 + ny * S });
+  const P = [
+    { ...Z(412, 1000), lado: -1, ly: 590, hot: 1, t: 'Rodilla der.', v: '118° <em>flexión</em>', bar: 87 },
+    { ...Z(393, 728), lado: -1, ly: 400, t: 'Cuádriceps der.', v: '82 % <em>vs. izq.</em>', bar: 82 },
+    { ...Z(401, 1405), lado: -1, ly: 760, t: 'Tobillo der.', v: 'Estable <em>100 %</em>', bar: 100 },
+    { ...Z(604, 728), lado: 1, ly: 470, t: 'Cuádriceps izq.', v: '100 % <em>referencia</em>', bar: 100 },
+    { ...Z(600, 600), lado: 1, ly: 330, t: 'Cadera', v: '96 % <em>movilidad</em>', bar: 96 },
+    { ...Z(512, 440), lado: 1, ly: 190, t: 'Core', v: '2:40 <em>plancha</em>', bar: 88 },
+  ];
+  const LX = { '-1': 12, '1': 596 };
+  $('#ptos').innerHTML = P.map((p, i) => `<div class="pto ${p.hot ? 'hot' : ''}" id="pt${i}" style="left:${p.x}px;top:${p.y}px;opacity:0"></div>
+    <div class="lab ${p.hot ? 'hot' : ''}" id="lb${i}" style="left:${LX[p.lado]}px;top:${p.ly}px"><small>${p.t}</small><b>${p.v}</b><div class="bar"><i style="width:0%"></i></div></div>`).join('');
+  const halo = $('#halo'); halo.style.left = P[0].x + 'px'; halo.style.top = P[0].y + 'px';
+
+  // curva de flexión
+  const FX = [92, 101, 108, 114, 118], W = 320, H = 200, sx = (i) => 20 + i / 7 * (W - 30), sy = (v) => H - (v - 80) / 60 * (H - 20);
+  function curva(k) {
+    const n = Math.max(1, Math.min(FX.length, Math.ceil(k * FX.length))), pts = FX.slice(0, n).map((v, i) => [sx(i), sy(v)]);
+    const u = pts[pts.length - 1];
+    let g = `<defs><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9F43" stop-opacity=".35"/><stop offset="1" stop-color="#FF9F43" stop-opacity="0"/></linearGradient></defs>`;
+    for (let i = 0; i < 8; i++) g += `<text x="${sx(i)}" y="${H + 18}" text-anchor="middle" font-family="Mono" font-size="13" fill="#8495A8">S${i + 1}</text>`;
+    [90, 110, 130].forEach((v) => g += `<line x1="20" x2="${W - 10}" y1="${sy(v)}" y2="${sy(v)}" stroke="rgba(255,255,255,.07)"/><text x="0" y="${sy(v) + 4}" font-family="Mono" font-size="10" fill="#8495A8">${v}</text>`);
+    g += `<line x1="20" x2="${W - 10}" y1="${sy(135)}" y2="${sy(135)}" stroke="#C5F04A" stroke-dasharray="4 5" stroke-width="1.5"/><text x="${W - 10}" y="${sy(135) - 7}" text-anchor="end" font-family="Mono" font-size="11" fill="#C5F04A">META 135°</text>`;
+    g += `<path d="M${pts.map((p) => p.join(' ')).join(' L')} L${u[0]} ${H} L${pts[0][0]} ${H}Z" fill="url(#cf)"/>`;
+    g += `<path d="M${pts.map((p) => p.join(' ')).join(' L')}" stroke="#FF9F43" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (k >= 1) g += `<path d="M${u[0]} ${u[1]} L${sx(5)} ${sy(124)} L${sx(6)} ${sy(130)} L${sx(7)} ${sy(135)}" stroke="#FF9F43" stroke-width="2" stroke-dasharray="3 6" fill="none" opacity=".7"/><text x="${sx(6)}" y="${sy(130) + 22}" text-anchor="middle" font-family="Mono" font-size="10.5" fill="#FFC48A">proyección</text>`;
+    pts.forEach((p, i) => g += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 6 : 3.5}" fill="${i === pts.length - 1 ? '#FF9F43' : '#0B1220'}" stroke="#FF9F43" stroke-width="2"/>`);
+    $('#curva').innerHTML = g;
+  }
+  // carga aguda / crónica
+  const CR = [.86, .94, 1.05, 1.36, 1.18, 1.12], CW = 380, CH = 120, cx = (i) => 14 + i / 5 * (CW - 34), cy = (v) => CH - (v - .6) / 1 * CH;
+  function carga(k) {
+    const n = Math.max(1, Math.ceil(k * CR.length)), pts = CR.slice(0, n).map((v, i) => [cx(i), cy(v)]);
+    let g = `<rect x="0" y="${cy(1.3)}" width="${CW}" height="${cy(.8) - cy(1.3)}" rx="8" fill="rgba(74,222,128,.08)" stroke="rgba(74,222,128,.25)" stroke-dasharray="3 4"/>
+      <text x="${CW - 6}" y="${cy(.8) - 7}" text-anchor="end" font-family="Mono" font-size="12" fill="#4ADE80">ZONA SEGURA 0,8 – 1,3</text>`;
+    ['S0', 'S1', 'S2', 'S3', 'S4', 'S5'].forEach((s, i) => g += `<text x="${cx(i)}" y="${CH + 18}" text-anchor="middle" font-family="Mono" font-size="13" fill="#8495A8">${s}</text>`);
+    g += `<path d="M${pts.map((p) => p.join(' ')).join(' L')}" stroke="#C5F04A" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    pts.forEach((p, i) => g += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === 3 ? 6 : 3.5}" fill="${i === 3 ? '#FF9F43' : '#0B1220'}" stroke="${i === 3 ? '#FF9F43' : '#C5F04A'}" stroke-width="2"/>`);
+    if (n > 3) g += `<text x="${cx(3)}" y="${cy(1.36) - 12}" text-anchor="middle" font-family="Mono" font-size="13" fill="#FFC48A">pico · se bajó</text>`;
+    $('#carga').innerHTML = g;
+  }
+
+  let foco = 0, kRod = 0;
+  function cuadro() {
+    const t = ahora(), q = (id, d = 1.2, x = .15) => ease((t - desde[id] - x) / d);
+    // escaneo del cuerpo: de los pies a la cabeza
+    const ks = (t - .3) / 2.2, sc = $('#scan');
+    if (ks < 1.05) { sc.style.opacity = ks > 0 && ks < 1 ? 1 : 0; sc.style.top = (890 - Math.max(0, ks) * 870) + 'px'; $('#cuerpo').style.clipPath = `inset(${Math.max(0, 100 - Math.max(0, ks) * 100)}% 0 0 0)`; }
+    else { sc.style.opacity = 0; $('#cuerpo').style.clipPath = 'none'; }
+    $('#piso').style.opacity = ease((t - .2) / .8); $('#piso2').style.transform = `rotate(${t * 8}deg)`; $('#piso2').style.opacity = ease((t - .4) / .8);
+    // puntos y etiquetas, a medida que pasa el escaneo
+    let ln = '';
+    P.forEach((p, i) => {
+      const pas = .3 + (890 - p.y) / 870 * 2.2, k = ease((t - pas - .1) / .5);
+      $('#pt' + i).style.opacity = k; const lb = $('#lb' + i); lb.style.opacity = k; lb.style.transform = `translateX(${(1 - k) * 14 * p.lado}px)`;
+      lb.querySelector('.bar i').style.width = p.bar * ease((t - pas - .3) / .9) + '%';
+      const ex = p.lado < 0 ? LX['-1'] + 172 : LX['1'], ey = p.ly + 30;
+      ln += `<path d="M${p.x} ${p.y} L${(p.x + ex) / 2 + (p.lado < 0 ? -10 : 10)} ${ey} L${ex} ${ey}" stroke="${p.hot ? '#FF9F43' : 'rgba(197,240,74,.7)'}" stroke-width="1.3" fill="none" stroke-dasharray="400" stroke-dashoffset="${400 * (1 - k)}"/>`;
+    });
+    $('#lineas').innerHTML = ln;
+    const pul = .55 + .45 * Math.abs(Math.sin(t * 1.9)); halo.style.opacity = ease((t - 2.2) / .6) * pul * (foco ? 1.3 : 1); halo.style.transform = `scale(${.85 + pul * .25 + (foco ? .3 : 0)})`;
+    // paneles
+    const kp = q('z-pac'); document.querySelectorAll('#segs b').forEach((b, i) => b.style.transform = `scaleX(${i < 4 ? ease(kp * 2 - i * .18) : i === 4 ? ease(kp * 2 - .8) * .6 : 0})`);
+    kRod = q('z-rod', 1.5); curva(kRod); $('#fx').textContent = fmt(118 * kRod) + '°';
+    carga(q('z-carga', 1.4)); const kc = q('z-carga'); $('#k1').textContent = fmt(1.12 * kc, 2); $('#k2').textContent = fmt(1840 * kc);
+    const kr = q('z-rec', 1.4); $('#ar').setAttribute('stroke-dashoffset', 351.9 * (1 - .81 * kr)); $('#rec').textContent = fmt(81 * kr) + '%'; $('#v2').textContent = fmt(58 * kr) + ' ms'; $('#v3').textContent = fmt(52 * kr);
+    const kk = q('z-km'); $('#km').innerHTML = fmt(12.4 * kk, 1) + ' <em>km</em>'; document.querySelectorAll('#kmb i').forEach((b, i) => b.style.height = KM[i] / 12.4 * 100 * ease(kk * 1.6 - i * .1) + '%');
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+
+  const escribir = (nodo, txt, cps) => new Promise((r) => { let i = 0; const f = () => { nodo.innerHTML = txt.slice(0, ++i) + '<span class="cursor"></span>'; i < txt.length ? setTimeout(f, 1000 / cps) : (nodo.textContent = txt, r()); }; f(); });
+  setTimeout(() => { $('#tu').textContent = '✓ Confirmado'; }, 6500);
+  window.demo = {
+    tocar() { // tocar la rodilla: foco en el cuerpo y en el panel de la rodilla
+      foco = !foco; $('#lienzo').classList.toggle('con-foco', !!foco);
+      ['z-rod', 'z-cuerpo'].forEach((id) => $('#' + id).classList.toggle('foco', !!foco));
+    },
+    async preguntar(p = '¿Tomás puede correr 4 km el sábado?', r = 'Sí. La carga está en <b>zona segura (1,12)</b>, el dolor bajó a <b>2/10</b> y el reloj marca <b>81 % de recuperación</b>. Que sea en <b>llano y a 6:10/km</b>. Si el dolor pasa de 3, que pare y te avise: ya le dejé el recordatorio por WhatsApp.') {
+      await escribir($('#preg-t'), p, 22);
+      setTimeout(() => { const rs = $('#resp'), rt = $('#resp-t'); rt.innerHTML = ''; rs.classList.add('ver'); $('#lienzo').classList.add('con-resp'); setTimeout(() => escribir(rt, r.replace(/<\/?b>/g, ''), 48).then(() => { rt.innerHTML = r; }), 300); }, 400);
+    },
+    cerrar() { $('#resp').classList.remove('ver'); $('#lienzo').classList.remove('con-resp'); },
+  };
+  $('#preg').addEventListener('click', () => { if (!$('#resp').classList.contains('ver')) demo.preguntar(); else demo.cerrar(); });
+  $('#z-cuerpo').style.pointerEvents = 'auto'; $('#cuerpo').addEventListener('click', () => demo.tocar());
+  const ajustar = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#lienzo').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', ajustar); ajustar();
+})();
+</script>
+<script src="../comun/conexiones.js"></script><script src="../comun/atajos.js"></script>
+<script>Conexiones.montar({fuentes:[['Reloj deportivo','reloj'],['Agenda de turnos','agenda'],['WhatsApp','whatsapp'],['Plan de entrenamiento','plan'],['Asistente con IA','ia']],centro:'pulso',color:'#65A30D',color2:'#C5F04A',tema:'oscuro'});</script>
+</body></html>
