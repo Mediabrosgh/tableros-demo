@@ -1,261 +1,317 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>rumbo · Despacho de flota (demo)</title>
+<title>rumbo · Torre de control (demo)</title>
 <style>
 @font-face{font-family:Archivo;src:url(fonts/Archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%}
-:root{--ink:#14181D;--ink2:rgba(20,24,29,.66);--mu:rgba(20,24,29,.5);--li:rgba(20,24,29,.09);--or:#FF5A0A;--ok:#0B8F62;--hoja:#FBFAF7;--bl:#fff;--hecho:#E4E1DA;--sobre:#14181D;--sobre2:rgba(20,24,29,.62)}
-*{margin:0;padding:0;box-sizing:border-box}#lienzo{user-select:none;-webkit-user-select:none}.vac{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(180deg,#F59A3C,#C96A1C 70%,#7A3C10);box-shadow:-14px 0 22px 4px #B96420}
-html,body{height:100%;overflow:hidden;background:#EDEAE3;font-family:Archivo,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+:root{--tx:#F5F3EF;--t2:rgba(245,243,239,.74);--mu:rgba(245,243,239,.54);--li:rgba(255,255,255,.09);--or:#FF7A2F;--ok:#5FD3A2;--vi:rgba(17,20,27,.66);--in:rgba(255,255,255,.055)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#0D0F14;font-family:Archivo,system-ui,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #wrap{position:fixed;inset:0;overflow:hidden}#cam{position:absolute;left:0;top:0;transform-origin:0 0}#ipad{position:absolute;left:0;top:0}
-#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--hoja)}
-/* escenario */
-#esc{position:absolute;left:0;top:0;width:1920px;height:612px;overflow:hidden;background:#E9F0F4}
-.capa{position:absolute;left:-4096px;width:8192px;background-repeat:repeat-x;background-size:4096px 100%;transition:filter 1.2s}
-#c1{top:-215px;height:832px;background-image:url(v4/lejos.jpg)}
-#c2{top:280px;height:140px;background-image:url(v4/medio.jpg);-webkit-mask-image:linear-gradient(transparent 12%,#000 55%)}
-#c3{top:405px;height:212px;background-image:url(v4/cerca.jpg);-webkit-mask-image:linear-gradient(transparent,#000 14px)}
-#cielo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%);transition:background 1.2s}
-#noche{position:absolute;inset:0;opacity:0;transition:opacity 1.2s;background:linear-gradient(180deg,#0A1430 0%,#23305A 38%,#7A4A4A 49%,rgba(10,14,28,.72) 52%,rgba(6,8,16,.78) 100%)}
-#num{position:absolute;left:52px;top:112px;z-index:4;white-space:nowrap}
-#num .t{font-size:20px;font-weight:500;color:var(--sobre);display:flex;align-items:center;gap:10px}
-#num .t span{color:var(--sobre2);font-weight:400}
-#num .g{display:flex;align-items:baseline;font-weight:200;font-stretch:112%;letter-spacing:-.055em;line-height:.86;color:var(--sobre);margin:16px 0 0 -10px}
-#num .g em{font-style:normal;font-size:.3em;letter-spacing:-.02em;font-weight:300;margin-left:.12em}
-#cta{position:absolute;left:56px;top:470px;z-index:12;display:flex;gap:10px;align-items:center}
-.chip{display:flex;align-items:center;gap:12px;height:60px;padding:0 20px 0 8px;border-radius:30px;background:var(--bl);box-shadow:0 14px 34px -14px rgba(20,24,29,.45);white-space:nowrap}
-.chip img{width:44px;height:44px;border-radius:50%}.chip b{display:block;font-size:16px;font-weight:600}.chip span{font-size:13.5px;color:var(--mu)}
-.bt{height:60px;padding:0 24px;border-radius:30px;display:flex;align-items:center;font-size:15.5px;font-weight:600;cursor:pointer;background:var(--ink);color:#fff;transition:transform .15s,background .4s;white-space:nowrap}.bt:active{transform:scale(.97)}
-/* camión */
-#cml{position:absolute;z-index:5;will-change:transform}
-#cml .cu{position:absolute;inset:0}#cml .cu img{position:absolute;left:0;top:0;width:100%;height:100%}
-#cml .tinte{position:absolute;inset:0;background:url(v4/camion.png) 0 0/100% 100%}
-.rue{position:absolute;border-radius:50%}
-.som{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(10,12,16,.75),rgba(10,12,16,.35) 60%,transparent);filter:blur(5px)}
-.rx{position:absolute;overflow:hidden;background:#3a1a06 url(v4/interior.jpg) center/100% 100%;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
-.rx:after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.28),transparent 22%,transparent 60%,rgba(255,255,255,.1) 75%,transparent 88%)}
-.barr{position:absolute;width:4px;background:#fff;box-shadow:0 0 22px 8px rgba(255,180,90,.9);opacity:0}
-#haz{position:absolute;z-index:4;opacity:0;transition:opacity 1.2s;filter:blur(14px)}#haz:before{content:'';position:absolute;inset:0;background:linear-gradient(270deg,rgba(255,236,190,.7),rgba(255,236,190,0));clip-path:polygon(100% 46%,100% 56%,0 100%,0 44%)}
-.et{position:absolute;z-index:8;transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.3,1.2)}
-.et .li{position:absolute;left:0;width:1.5px;background:#fff;box-shadow:0 0 5px rgba(0,0,0,.35)}.et .pu{position:absolute;left:-5px;top:-5px;width:11px;height:11px;border-radius:50%;background:#fff;border:3px solid var(--or);box-sizing:content-box;margin:-3px}
-.et .ca{position:absolute;padding:9px 14px 10px;border-radius:14px;background:var(--bl);box-shadow:0 14px 30px -12px rgba(20,24,29,.5);white-space:nowrap;transform:translateX(-24px)}
-.et .ca small{display:block;font-size:13px;color:var(--mu)}.et .ca b{font-size:20px;font-weight:500;letter-spacing:-.02em}.et .ca b em{font-style:normal;font-size:13px;color:var(--mu);font-weight:400;letter-spacing:0;margin-left:5px}
-.et.al .ca{background:#14181D;color:#fff}.et.al .ca small,.et.al .ca b em{color:rgba(255,255,255,.7)}.et.al .ca b{color:#FF8A4D}
-/* maqueta */
-#map{position:absolute;inset:0;z-index:3;opacity:0;pointer-events:none;transition:opacity .7s}
-#map img.m{position:absolute;left:0;top:-337px;width:1920px;filter:brightness(1.06) contrast(1.02)}
-#map .fd{position:absolute;inset:0;background:linear-gradient(90deg,rgba(238,236,232,.92) 0%,rgba(238,236,232,.7) 24%,rgba(238,236,232,0) 40%),linear-gradient(180deg,rgba(238,236,232,.85),rgba(238,236,232,0) 22%)}
-#map svg{position:absolute;inset:0;width:1920px;height:612px}
-.pin{position:absolute;margin:-24px 0 0 -24px;width:48px;height:48px;border-radius:50%;border:3px solid #fff;box-shadow:0 8px 20px -4px rgba(0,0,0,.5);object-fit:cover}
-.pl{position:absolute;font-size:13.5px;font-weight:600;background:#fff;border-radius:9px;padding:4px 9px;box-shadow:0 8px 18px -8px rgba(0,0,0,.4);white-space:nowrap}
-.pl.al{background:var(--or);color:#fff}
-.ruta #map{opacity:1}
+#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#14161C;user-select:none;-webkit-user-select:none}
+#fo{position:absolute;inset:-20px;background:url(v5/puerto.jpg) center 30%/cover;animation:deriva 50s ease-in-out infinite alternate}@keyframes deriva{to{transform:scale(1.06) translateX(-22px)}}
+#fv{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,15,21,.5),rgba(13,15,21,.22) 26%,rgba(13,15,21,.62));transition:background 1s}
+body.noche #fv{background:linear-gradient(180deg,rgba(7,10,20,.86),rgba(7,10,20,.72) 40%,rgba(7,10,20,.88))}
+.p:not(.pa):not(.bq){position:absolute;border-radius:26px;background:var(--vi);-webkit-backdrop-filter:blur(30px) saturate(1.25);backdrop-filter:blur(30px) saturate(1.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.13),0 30px 60px -30px rgba(0,0,0,.6);overflow:hidden}
+h2{font-size:18px;font-weight:500;letter-spacing:-.01em}.mu{color:var(--mu)}.s{font-size:14px;color:var(--mu)}
+.fila{display:flex;align-items:center}.der{margin-left:auto}
+.n{font-weight:250;letter-spacing:-.045em;line-height:1}.n em{font-style:normal;font-size:.36em;color:var(--mu);letter-spacing:0;margin-left:.16em;font-weight:400}
+.pas{height:30px;padding:0 13px;border-radius:15px;background:var(--in);font-size:13.5px;color:var(--t2);display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.pas:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.pas.al{color:#FFA36E;background:rgba(255,122,47,.16)}.pas.ok{color:var(--ok);background:rgba(95,211,162,.13)}
+.bt{height:46px;padding:0 20px;border-radius:23px;background:var(--or);color:#1A0C03;font-size:15px;font-weight:600;white-space:nowrap;transition:background .5s,transform .15s}.bt:active{transform:scale(.97)}.bt.g{background:var(--in);color:var(--tx);font-weight:500;box-shadow:inset 0 0 0 1px var(--li)}.bt.ok{background:var(--ok);color:#06251A}
+.car{border-radius:50%;object-fit:cover;display:block}
 /* barra */
-#nav{position:absolute;left:56px;right:40px;top:26px;height:52px;z-index:20;display:flex;align-items:center;color:var(--sobre)}
-.logo{display:flex;align-items:center;gap:11px;font-size:29px;font-weight:700;font-stretch:118%;letter-spacing:-.045em}
-.modos{display:flex;gap:34px;margin-left:92px}.modos span{font-size:19px;cursor:pointer;color:var(--sobre2);position:relative;padding:8px 0;transition:color .3s}.modos span.on{color:var(--sobre);font-weight:600}
-.modos span:after{content:'';position:absolute;left:0;right:0;bottom:2px;height:3px;border-radius:2px;background:var(--or);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.modos span.on:after{transform:none}
-#preg{margin-left:auto;width:430px;height:48px;border-radius:24px;background:rgba(255,255,255,.72);color:var(--ink);display:flex;align-items:center;padding:0 7px 0 20px;font-size:15px;position:relative;cursor:pointer;transition:background 1s}
-#preg .txt{white-space:nowrap;overflow:hidden}#preg .ia{margin-left:auto;height:34px;padding:0 14px;border-radius:17px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center}
-#resp{position:absolute;right:0;top:58px;width:470px;padding:20px 22px;border-radius:22px;background:#fff;box-shadow:0 30px 60px -16px rgba(20,24,29,.5);font-size:16px;line-height:1.5;color:var(--ink2);opacity:0;transform:translateY(-8px);transition:all .4s;pointer-events:none}#resp.ver{opacity:1;transform:none}#resp b{color:var(--ink)}
-.ico{width:48px;height:48px;border-radius:50%;margin-left:12px;display:grid;place-items:center;background:rgba(255,255,255,.72);color:var(--ink);cursor:pointer}.yo{width:48px;height:48px;border-radius:50%;margin-left:12px}
-.demo{font-size:12px;letter-spacing:1.5px;font-weight:600;margin-left:14px;color:var(--sobre2)}
+#nav{position:absolute;left:256px;right:24px;top:22px;height:52px;display:flex;align-items:center;z-index:40}
+.logo{display:flex;align-items:center;gap:11px;font-size:27px;font-weight:600;font-stretch:115%;letter-spacing:-.045em;width:340px}
+#menu{z-index:30;left:24px;top:24px;width:212px;height:1032px;padding:22px 12px 14px;display:flex;flex-direction:column}
+.logo{padding:0 8px;width:auto!important}.sec{font-size:13px;color:var(--mu);padding:0 12px;margin:26px 0 8px}
+.tabs{display:flex;flex-direction:column;gap:3px;margin-top:30px}.mi{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;border-radius:14px;font-size:15px;color:var(--t2);text-align:left;transition:background .3s,color .3s}.mi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.mi:hover{background:rgba(255,255,255,.04)}.mi small{margin-left:auto;font-size:13px;color:var(--mu)}
+.tabs .on{background:#F5F3EF;color:#14161C;font-weight:500}.tabs .on small{color:rgba(20,22,28,.6)}.dp.on{background:rgba(255,255,255,.1);color:#fff}.dp u{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4);margin:0 6px}.dp.on u{background:var(--or)}
+#asi{margin-top:auto;padding:15px 14px;border-radius:18px;background:var(--in);font-size:14px;line-height:1.4;color:var(--t2);text-align:left}#asi b{display:block;color:#FFA36E;font-weight:500;margin-bottom:4px;font-size:14.5px}
+.tg{margin-left:auto;width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,.18);position:relative;transition:background .4s}.tg:after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .4s}body.noche .tg{background:var(--or)}body.noche .tg:after{transform:translateX(16px)}
+#preg{margin-left:auto;width:430px;height:52px;border-radius:26px;background:var(--vi);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);display:flex;align-items:center;padding:0 8px 0 20px;font-size:15px;color:var(--t2);cursor:pointer}
+#preg .ia{margin-left:auto;height:36px;padding:0 14px;border-radius:18px;background:var(--in);color:#FFA36E;font-size:14px;display:flex;align-items:center}
+#resp{position:absolute;right:0;top:64px;width:470px;padding:20px 22px;border-radius:22px;background:#1D212A;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 30px 60px -10px rgba(0,0,0,.7);font-size:16px;line-height:1.5;color:var(--t2);opacity:0;transform:translateY(-8px);transition:all .4s;pointer-events:none}#resp.ver{opacity:1;transform:none}#resp b{color:#fff;font-weight:600}
 .cursor{display:inline-block;width:2px;height:16px;background:currentColor;vertical-align:-3px;margin-left:1px}
-/* tablero */
-#hoja{position:absolute;left:0;right:0;top:584px;bottom:0;border-radius:34px 34px 0 0;background:var(--hoja);z-index:10;box-shadow:0 -24px 50px -30px rgba(20,24,29,.5);transition:background 1.2s,color 1.2s}
-#kp{position:absolute;left:56px;top:20px;display:flex;gap:0}
-#kp div{padding:0 26px;border-left:1px solid var(--li)}#kp div:first-child{padding-left:0;border:0}
-#kp small{display:block;font-size:13px;color:var(--mu)}#kp b{font-size:29px;font-weight:300;letter-spacing:-.035em}#kp b em{font-style:normal;font-size:14px;color:var(--mu);letter-spacing:0;margin-left:3px}#kp b i{font-style:normal;font-size:13px;font-weight:600;letter-spacing:0;margin-left:8px;color:var(--ok)}#kp b i.m{color:var(--or)}
-#av{position:absolute;right:40px;top:16px;width:852px;height:60px;border-radius:30px;background:var(--or);color:#fff;display:flex;align-items:center;gap:14px;padding:0 8px 0 24px;font-size:15.5px;transition:background .6s;white-space:nowrap}
-#av b{font-weight:700}#av .b{margin-left:auto;height:44px;padding:0 20px;border-radius:22px;background:#fff;color:#B33A00;font-weight:700;display:flex;align-items:center;cursor:pointer}
-#av.ok{background:var(--ok)}#av.ok .b{color:var(--ok)}
-#tab{position:absolute;left:0;right:0;top:92px;height:404px}
-.hh{position:absolute;top:6px;font-size:13px;color:var(--mu);transform:translateX(-50%)}.vl{position:absolute;top:30px;bottom:14px;width:1px;background:var(--li)}
-.fi{position:absolute;left:24px;right:24px;height:50px;border-radius:16px;cursor:pointer;transition:background .3s}.fi:hover{background:rgba(20,24,29,.035)}.fi.sel{background:rgba(255,90,10,.09)}.fi.cae{background:rgba(11,143,98,.16)}
-.fi .q{position:absolute;left:32px;top:6px;display:flex;align-items:center;gap:12px}.fi .q img{width:38px;height:38px;border-radius:50%}.fi .q b{display:block;font-size:15px;font-weight:600}.fi .q span{font-size:13px;color:var(--mu)}
-.fi .nn{font-size:22px;font-weight:300;width:36px;letter-spacing:-.03em}
-.fi .es{position:absolute;left:272px;top:16px;font-size:13px;font-weight:600;color:var(--ok);display:flex;align-items:center;gap:6px;white-space:nowrap}.fi .es:before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}.fi .es.al{color:var(--or)}.fi .es.no{color:var(--mu)}
-.bq{position:absolute;height:40px;border-radius:11px;padding:0 12px;display:flex;align-items:center;font-size:13.5px;font-weight:500;overflow:hidden;white-space:nowrap;z-index:3;touch-action:none;transition:background .5s,color .5s,box-shadow .3s}
-.bq.h{background:var(--hecho);color:var(--mu)}.bq.c{background:var(--ink);color:#fff}.bq.c .av{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.17)}.bq.c span{position:relative}
-.bq.p{background:var(--bl);box-shadow:inset 0 0 0 1.5px rgba(20,24,29,.16);cursor:grab}
-.bq.r{background:repeating-linear-gradient(-45deg,#FF5A0A 0 9px,#FF7430 9px 18px);color:#fff;cursor:grab;font-weight:600}
-.bq.o{background:var(--ok);color:#fff;cursor:grab;font-weight:600}
-.bq.mv{z-index:30;box-shadow:0 18px 34px -10px rgba(20,24,29,.6);cursor:grabbing}
-#ah{position:absolute;top:0;bottom:12px;width:2px;background:var(--or);z-index:2;pointer-events:none}#ah b{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:13px;font-weight:700;background:var(--or);color:#fff;border-radius:9px;padding:4px 9px}
-/* noche */
-body.noche{--ink:#F3F1EC;--ink2:rgba(243,241,236,.72);--mu:rgba(243,241,236,.52);--li:rgba(243,241,236,.1);--hoja:#12151C;--bl:#232833;--hecho:#1E222B;--sobre:#fff;--sobre2:rgba(255,255,255,.72)}
-body.noche #noche{opacity:1}body.noche #haz{opacity:1}body.noche .bq.c{background:#F3F1EC;color:#14181D}body.noche .bq.p{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}body.noche .bt{background:#fff;color:#14181D}
-body.noche #cml .cu{filter:brightness(.62) saturate(.95)}body.noche #preg,body.noche .ico{background:rgba(255,255,255,.16);color:#fff}body.noche #preg .ia{background:#fff;color:#14181D}body.noche #resp{background:#232833}
-body.noche #map img.m{filter:brightness(.42) sepia(.2) hue-rotate(180deg)}body.noche #map .fd{background:linear-gradient(90deg,rgba(14,18,30,.9),rgba(14,18,30,0) 42%),linear-gradient(180deg,rgba(14,18,30,.8),rgba(14,18,30,0) 24%)}body.noche .fi:hover{background:rgba(255,255,255,.04)}body.noche .fi.sel{background:rgba(255,90,10,.18)}
-body.noche .fi .es:not(.al):not(.no),body.noche #kp b i:not(.m){color:#4FD6A3}
-body.noche .cu .rx{filter:brightness(1.5)}body.noche .pl:not(.al){color:#14181D}
+.demo{font-size:12px;letter-spacing:1.5px;margin-left:14px;color:var(--mu)}
+.scr{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}.scr.on{opacity:1;visibility:visible;transition:opacity .4s}
+/* cinco intensidades de vidrio: g1 aire (menú) · g2 medio (listas) · g3 denso (datos) · gh claro (protagonista) · ga teñido (aviso) */
+#lienzo .p{transition:background .8s,box-shadow .8s}
+#lienzo .g1{background:rgba(17,20,27,.3);-webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 1px 0 rgba(255,255,255,.22)}
+#lienzo .g2{background:rgba(19,21,28,.56);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3)}
+#lienzo .g3{background:rgba(15,17,23,.88);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.055),0 30px 60px -30px rgba(0,0,0,.6)}
+#lienzo .gh{background:linear-gradient(165deg,rgba(255,246,236,.24),rgba(255,240,226,.09) 45%,rgba(24,22,24,.34));-webkit-backdrop-filter:blur(46px) saturate(1.5) brightness(.64);backdrop-filter:blur(46px) saturate(1.5) brightness(.64);box-shadow:inset 0 0 0 1px rgba(255,255,255,.17),inset 0 1.5px 0 rgba(255,255,255,.38),0 40px 70px -30px rgba(0,0,0,.65)}
+#lienzo .ga{background:linear-gradient(150deg,rgba(196,82,20,.62),rgba(74,30,12,.78) 70%);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,150,90,.34),inset 0 1px 0 rgba(255,205,170,.4),0 30px 60px -30px rgba(0,0,0,.6)}
+#lienzo .ga.ok{background:linear-gradient(150deg,rgba(24,122,86,.6),rgba(10,48,36,.8) 70%);box-shadow:inset 0 0 0 1px rgba(95,211,162,.32),inset 0 1px 0 rgba(180,245,215,.35),0 30px 60px -30px rgba(0,0,0,.6)}
+.gh,.ga{--mu:rgba(245,243,239,.74);--t2:rgba(245,243,239,.88)}.g1{--mu:rgba(245,243,239,.7);--t2:rgba(245,243,239,.9)}
+.gh .pas{background:rgba(17,20,27,.82)}.gh .seg{background:rgba(17,20,27,.34)}.gh .seg button{color:rgba(245,243,239,.82)}.gh .seg button.on{background:rgba(255,255,255,.24)}.ga .bt:not(.g){background:#F5F3EF;color:#3A1605}.ga.ok .bt:not(.g){color:#06251A}.ga .av1{color:#FFD9C2!important}.ga.ok .av1{color:#C9F5E0!important}
+/* flota */
+.chs{display:flex;gap:4px;margin:14px 0 8px}.chs button{height:32px;padding:0 9px;border-radius:16px;font-size:13.5px;color:var(--mu);background:var(--in)}.chs button.on{color:#14161C;background:#F5F3EF}
+.fl{position:relative;display:flex;align-items:center;gap:13px;height:101px;padding:0 10px;border-radius:18px;cursor:pointer;transition:background .35s,opacity .35s}.fl:hover{background:rgba(255,255,255,.035)}.fl.sel{background:rgba(255,255,255,.085);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.fl.sel:before{content:'';position:absolute;left:-1px;top:32px;bottom:32px;width:3px;border-radius:2px;background:var(--or)}
+.fl.no{opacity:.22}.fl .im{width:92px;height:52px;position:relative;flex:none}.fl .im img{position:absolute;left:0;bottom:2px;width:92px}.fl .im.v img{width:78px;left:7px}
+.fl .nu{font-size:26px;font-weight:300;letter-spacing:-.04em;line-height:1}.fl .no2{font-size:14px;color:var(--t2);margin:3px 0 7px;white-space:nowrap}
+.bar{height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;border-radius:2px;background:rgba(245,243,239,.75);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.ptt{position:absolute;right:14px;top:22px;font-size:13px;color:var(--mu)}.ptt.al{color:#FFA36E}
+/* camión */
+#cml{position:absolute;transform-origin:0 100%}#cml .cu{position:absolute;inset:0}#cml .cu>img{position:absolute;left:0;top:0;width:100%;height:100%}
+#cml .tinte{position:absolute;inset:0;background:url(v4/camion.png) 0 0/100% 100%}.rue{position:absolute;border-radius:50%}
+.som{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,.4) 60%,transparent);filter:blur(5px)}
+.rx{position:absolute;overflow:hidden;background:#3a1a06 url(v4/interior.jpg) center/100% 100%;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.vac{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(180deg,#F59A3C,#C96A1C 70%,#7A3C10);box-shadow:-14px 0 22px 4px #B96420}
+.barr{position:absolute;width:4px;background:#fff;box-shadow:0 0 22px 8px rgba(255,180,90,.9);opacity:0}
+.et{position:absolute;z-index:8;transition:opacity .4s,transform .5s cubic-bezier(.2,.9,.3,1.2)}.et i{position:absolute;left:0;width:1px;background:rgba(255,255,255,.75)}.et u{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.22)}
+.et div{position:absolute;left:-20px;padding:8px 14px 9px;border-radius:13px;background:rgba(20,23,30,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 12px 26px -10px rgba(0,0,0,.7);white-space:nowrap}.et small{display:block;font-size:13px;color:var(--mu)}.et b{font-size:19px;font-weight:350;letter-spacing:-.02em}.et b em{font-style:normal;font-size:13px;color:var(--mu);margin-left:4px}.et.al b{color:#FFA36E}
+.seg{display:flex;padding:3px;border-radius:18px;background:var(--in)}.seg button{height:30px;padding:0 14px;border-radius:15px;font-size:13.5px;color:var(--mu)}.seg button.on{background:rgba(255,255,255,.14);color:#fff}
+#secs{position:absolute;display:flex;gap:10px;bottom:20px}#secs>div{flex:1;min-width:0}#secs .a{display:flex;align-items:baseline;gap:8px;margin-top:8px;white-space:nowrap;font-size:13px;color:var(--mu)}#secs .a b{font-size:19px;font-weight:350;color:var(--tx);letter-spacing:-.02em}
+/* paradas */
+#par{position:relative;display:flex;margin-top:28px}.pa{flex:1;position:relative;padding-top:26px;min-width:0}.pa:before{content:'';position:absolute;left:0;right:0;top:8px;height:2px;background:rgba(255,255,255,.14)}.pa.h:before{background:rgba(245,243,239,.75)}.pa:last-child:before{display:none}
+.pa u{position:absolute;left:0;top:3px;width:12px;height:12px;border-radius:50%;background:#2A2E38;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}.pa.h u{background:#F5F3EF}.pa.c u{background:var(--or);box-shadow:0 0 0 5px rgba(255,122,47,.25);animation:lat 1.6s infinite}@keyframes lat{50%{box-shadow:0 0 0 10px rgba(255,122,47,.08)}}.pa.r u{box-shadow:inset 0 0 0 2px var(--or)}.pa.o u{background:var(--ok);box-shadow:none}
+.pa b{display:block;font-size:20px;font-weight:300;letter-spacing:-.03em}.pa b em{font-style:normal;font-size:13px;letter-spacing:0;color:#FFA36E;margin-left:5px}.pa span{display:block;font-size:14px;color:var(--t2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px}.pa small{font-size:13px;color:var(--mu)}
+/* indicadores */
+.kp{position:absolute;top:22px;bottom:20px;padding:0 20px;border-left:1px solid var(--li)}.kp .n{font-size:40px;margin-top:9px;white-space:nowrap}.kp .v{font-size:13.5px;color:var(--ok);margin-top:7px}.kp .v.m{color:#FFA36E}.kp svg{position:absolute;left:20px;bottom:0;overflow:visible}
+/* alarmas */
+.ar{display:flex;align-items:center;gap:13px;height:45px;border-top:1px solid var(--li);cursor:pointer;transition:opacity .5s}.ar i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4);flex:none}.ar.f i{background:var(--or)}.ar.ok{opacity:.4}.ar b{font-size:14.5px;font-weight:500}.ar span{font-size:13.5px;color:var(--mu);margin-left:auto;white-space:nowrap}
+svg text{font-family:Archivo}
+/* viajes */
+.hh{position:absolute;font-size:13px;color:var(--mu);transform:translateX(-50%)}.vl{position:absolute;width:1px;background:rgba(255,255,255,.06)}
+.fi{position:absolute;left:14px;right:14px;border-radius:18px;transition:background .25s}.fi.par{background:rgba(255,255,255,.022)}.fi.cae{background:rgba(95,211,162,.16)}.fi .q{position:absolute;left:14px;top:26px;display:flex;align-items:center;gap:12px}.fi .q .nu{font-size:25px;font-weight:300;width:36px;letter-spacing:-.04em}.fi .q b{display:block;font-size:15px;font-weight:500}.fi .q small{font-size:13px;color:var(--mu)}
+.bq{position:absolute;height:62px;border-radius:14px;padding:11px 9px;overflow:hidden;white-space:nowrap;touch-action:none;z-index:3;transition:background .5s,color .5s}.bq b{display:block;font-size:14.5px;font-weight:500}.bq small{font-size:13px;opacity:.68}
+.bq.h{background:rgba(255,255,255,.05);color:var(--mu)}.bq.c{background:#F5F3EF;color:#14161C}.bq.p,.bq.x{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:grab}.bq.r{background:rgba(255,122,47,.2);box-shadow:inset 0 0 0 1.5px var(--or);color:#FFC7A6;cursor:grab}.bq.o{background:rgba(95,211,162,.2);box-shadow:inset 0 0 0 1.5px var(--ok);color:#BDF3DB;cursor:grab}
+.bq.mv{z-index:60;background-color:#4A3A33;box-shadow:0 22px 44px -10px rgba(0,0,0,.8),inset 0 0 0 1.5px #fff;cursor:grabbing}
+#ah{position:absolute;width:2px;background:var(--or);z-index:2;pointer-events:none}#ah b{position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:13px;font-weight:600;background:var(--or);color:#1A0C03;border-radius:9px;padding:4px 9px}
+#aviso{position:absolute;left:50%;bottom:10px;transform:translate(-50%,30px);z-index:70;opacity:0;pointer-events:none;background:#F5F3EF;color:#14161C;font-size:16px;padding:15px 24px;border-radius:28px;box-shadow:0 26px 50px -14px rgba(0,0,0,.8);transition:all .45s cubic-bezier(.2,.9,.3,1.1);white-space:nowrap}#aviso.ver{opacity:1;transform:translate(-50%,0)}#aviso b{font-weight:600}
+/* costos y flota */
+.cf{position:absolute;left:28px;right:28px;height:62px;display:flex;align-items:center;gap:18px;cursor:pointer;border-radius:14px}.cf .pi{display:flex;gap:3px;height:26px}.cf .pi i{display:block;height:100%;border-radius:5px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.18);outline:0;margin:16px 0 8px}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#F5F3EF;border:6px solid var(--or);cursor:grab}
+table{border-collapse:collapse;width:100%}th{font-size:13.5px;font-weight:400;color:var(--mu);text-align:left;height:44px}td{border-top:1px solid var(--li);height:101px;font-size:15.5px;padding-right:18px;white-space:nowrap}td span.g{font-size:22px;font-weight:300;letter-spacing:-.03em}td small{font-size:13px;color:var(--mu);display:block;margin-top:3px}
 /* recorrido */
-body.tour{background:#D9D3C7}body.tour #fondoT{position:fixed;inset:-60px;background:url(v4/lejos.jpg) 30% 60%/auto 190%;filter:blur(40px) saturate(1.2)}
-body.tour #marcaG{position:fixed;left:0;right:0;text-align:center;font-weight:700;font-stretch:125%;letter-spacing:-.05em;color:rgba(255,255,255,.75);pointer-events:none}
-body.tour #ipad{border-radius:46px;padding:18px;background:linear-gradient(160deg,#F4F4F2,#B9B7B2);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.8),0 60px 110px -34px rgba(60,40,20,.6)}body.tour #ipad #lienzo{position:relative;border-radius:30px}
-.tt{position:fixed;font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1.12;color:#14181D;transition:opacity .8s}
+body.tour #fondoT{position:fixed;inset:-60px;background:url(v5/puerto.jpg) 50% 20%/cover;filter:blur(38px) brightness(.62)}
+body.tour #marcaG{position:fixed;left:0;right:0;text-align:center;font-weight:600;font-stretch:125%;letter-spacing:-.05em;color:rgba(255,255,255,.2);pointer-events:none}
+body.tour #ipad{border-radius:46px;padding:18px;background:linear-gradient(160deg,#3B3E46,#17191E);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2),0 60px 110px -30px rgba(0,0,0,.8)}body.tour #ipad #lienzo{position:relative;border-radius:30px}
+.tt{position:fixed;left:6vw;bottom:8vh;font-size:30px;font-weight:350;letter-spacing:-.03em;line-height:1.12;transition:opacity .8s}
 body:not(.tour) #fondoT,body:not(.tour) #marcaG,body:not(.tour) .tt{display:none}
 </style></head><body>
-<div id="fondoT"></div><div id="marcaG">rumbo</div>
-<div class="tt" id="tt2" style="left:6vw;bottom:8vh">Toda la flota,<br>hora por hora</div>
-<div id="wrap"><div id="cam"><div id="ipad"><div id="lienzo">
- <section id="esc">
-  <div class="capa" id="c1"></div><div class="capa" id="c2"></div><div class="capa" id="c3"></div><div id="cielo"></div><div id="noche"></div>
-  <div id="map"><img class="m" src="v4/mapa.jpg" alt=""><div class="fd"></div><svg viewBox="0 225 1280 408" id="msv"></svg><div id="mpi"></div></div>
-  <div id="num"></div><div id="haz"></div><div id="cml"></div><div id="ets"></div><div id="cta"></div>
+<div id="fondoT"></div><div id="marcaG">rumbo</div><div class="tt" id="tt2">La flota entera<br>en una pantalla</div>
+<div id="wrap"><div id="cam"><div id="ipad"><div id="lienzo"><div id="fo"></div><div id="fv"></div>
+ <aside class="p g1" id="menu"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#FF7A2F"/><path d="M9 24 17 9h5l-8 15zM18.500 24l4.800-9h4l-4.800 9z" fill="#1A0C03"/></svg>rumbo</div>
+  <nav class="tabs" id="tabs"><button class="mi on" data-s="hoy"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>Torre de control</button><button class="mi" data-s="mapa"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Mapa</button><button class="mi" data-s="viajes"><svg viewBox="0 0 24 24"><path d="M4 6h10M8 12h12M4 18h8"/></svg>Viajes<small id="mv"></small></button><button class="mi" data-s="costos"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg>Costos</button><button class="mi" data-s="flota"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z"/></svg>Flota<small>8</small></button></nav>
+  <div class="sec">Depósitos</div><div id="deps"><button class="mi dp" data-d="Centro"><u></u>Centro<small>4</small></button><button class="mi dp" data-d="Norte"><u></u>Norte<small>2</small></button><button class="mi dp" data-d="Puerto"><u></u>Puerto<small>2</small></button></div>
+  <button id="asi"><b>✦ Asistente</b>Mira los 8 vehículos y avisa antes de que algo llegue tarde.</button>
+  <button class="mi" id="nt" style="margin-top:10px"><svg viewBox="0 0 24 24"><path d="M20 14A8.500 8.500 0 1110 4a7 7 0 0010 10z"/></svg>Modo noche<span class="tg"></span></button>
+  <div class="fila" style="gap:11px;padding:12px 10px 4px;border-top:1px solid var(--li);margin-top:8px"><img class="car" src="v4/sp.jpg" alt="" style="width:40px;height:40px"><div><div style="font-size:14.5px;font-weight:500">Sofía Paredes</div><div style="font-size:13px;color:var(--mu)">Operaciones</div></div></div></aside>
+ <header id="nav"><span id="tit" style="font-size:28px;font-weight:350;letter-spacing:-.035em">Torre de control</span><span class="s" style="margin-left:16px;font-size:15px">Lunes 28 de diciembre, 10:42</span><span class="demo">DEMO</span>
+  <div id="preg"><span id="preg-t">Preguntale a la IA por el reparto</span><span class="ia">✦ IA</span></div><div id="resp"></div></header>
+ <main>
+ <section class="scr on" id="s-hoy">
+  <div class="p g2" style="left:252px;top:96px;width:286px;height:960px;padding:22px 14px 0"><div class="fila" style="padding:0 10px"><h2>Flota</h2><span class="der s">7 de 8 en ruta</span></div><div class="chs" id="chs"><button class="on" data-c="todas">Todas</button><button data-c="ruta">En ruta</button><button data-c="frio">Frío</button><button data-c="dep">Depósito</button></div><div id="fls"></div></div>
+  <div class="p gh" id="pc" style="left:554px;top:96px;width:886px;height:478px"><div id="ch"></div><div id="cml"></div><div id="ets"></div><div id="secs"></div></div>
+  <div class="p g2" style="left:554px;top:590px;width:886px;height:196px;padding:20px 28px"><div class="fila"><h2 id="pt"></h2><span class="der s" id="pt2"></span></div><div id="par"></div></div>
+  <div class="p g3" id="kps" style="left:554px;top:802px;width:886px;height:254px"></div>
+  <div class="p" id="pm" style="left:1456px;top:96px;width:440px;height:440px;cursor:pointer"><div id="m1" style="position:absolute;inset:0"></div><div style="position:absolute;left:16px;right:16px;bottom:16px;height:72px;border-radius:18px;background:rgba(17,20,27,.97);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);display:flex;align-items:center;gap:13px;padding:0 18px" id="mch"></div></div>
+  <div class="p ga" id="pa" style="left:1456px;top:552px;width:440px;height:238px;padding:22px 26px"></div>
+  <div class="p g3" style="left:1456px;top:806px;width:440px;height:250px;padding:20px 26px"><div class="fila" style="height:36px;margin-bottom:6px"><h2>Alarmas</h2><span class="der s" id="alc"></span></div><div id="als"></div></div>
  </section>
- <header id="nav"><div class="logo"><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#FF5A0A"/><path d="M9 24 17 9h5l-8 15zM18.500 24l4.800-9h4l-4.800 9z" fill="#fff"/></svg>rumbo</div>
-  <nav class="modos"><span data-m="carga" class="on">Carga</span><span data-m="ruta">Ruta</span><span data-m="costos">Costos</span><span data-m="papeles">Papeles</span></nav><span class="demo">&nbsp;&nbsp;DEMO</span>
-  <div id="preg"><span class="txt" id="preg-t">Preguntale a la IA por el reparto</span><span class="ia">✦ IA</span><div id="resp"></div></div>
-  <div class="ico" id="luna"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/></svg></div><img class="yo" src="v4/sp.jpg" alt=""></header>
- <section id="hoja"><div id="kp"></div><div id="av"></div><div id="tab"></div></section>
+ <section class="scr" id="s-mapa"><div class="p" style="left:252px;top:96px;width:1644px;height:960px"><div id="m2" style="position:absolute;inset:0"></div></div><div class="p" id="mf" style="left:280px;top:766px;width:368px;padding:22px 24px 24px;background:rgba(17,20,27,.86)"></div></section>
+ <section class="scr" id="s-viajes"><div class="p g2" style="left:252px;top:96px;width:286px;height:960px"></div><div class="p g3" style="left:554px;top:96px;width:1342px;height:960px"></div><div id="tab" style="position:absolute;inset:0"></div></section>
+ <section class="scr" id="s-costos"></section>
+ <section class="scr" id="s-flota"></section>
+ </main><div id="aviso"></div>
 </div></div></div></div>
 <script src="../comun/camara.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], T0 = performance.now(), ahora = () => (performance.now() - T0) / 1000, TOUR = /tour/.test(location.search);
-  const ease = (x) => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }, fmt = (n, d = 0) => n.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  // v = velocidad km/h · cos = [gasoil, chofer, cubiertas, vacíos] en $/km
+  const ease = (x) => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }, fmt = (n, d = 0) => n.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d }), hora = (m) => Math.floor(8 + m / 60) + ':' + String(Math.round(m % 60)).padStart(2, '0');
+  // cos = [gasoil, chofer, cubiertas, vacíos] en $/km · sec = [% por sección] · pap = [revisión técnica, seguro, licencia] en días · srv = km al service · pj = puntaje del chofer
   const F = [
-    { id: '07', c: 'mr', nom: 'Martín Ríos', tipo: 'semi', hue: 0, zona: 'Ruta Norte', v: 38, dir: 'Av. Los Álamos', oc: 83, kg: '18.420 de 22.000 kg', eta: '11:20', cos: [231, 96, 38, 47], dias: 9, km: '184.230', frio: 1 },
-    { id: '04', c: 'vg', nom: 'Vera Gil', tipo: 'van', zona: 'Centro', v: 31, dir: 'Bv. Mitre', oc: 46, kg: '640 de 1.400 kg', eta: '10:55', cos: [74, 81, 12, 9], dias: 141, km: '61.080' },
-    { id: '12', c: 'rb', nom: 'Raúl Báez', tipo: 'semi', hue: 195, zona: 'Puerto', v: 72, dir: 'Ruta 9, km 41', oc: 94, kg: '26.300 de 28.000 kg', eta: '12:10', cos: [262, 96, 41, 22], dias: 63, km: '310.544' },
-    { id: '09', c: 'eh', nom: 'Ernesto Heredia', tipo: 'semi', hue: 120, zona: 'Parque Industrial', v: 54, dir: 'Colectora Sur', oc: 71, kg: '15.600 de 22.000 kg', eta: '11:35', cos: [228, 96, 36, 58], dias: 27, km: '226.910', frio: 1 },
-    { id: '02', c: 'dl', nom: 'Darío Luna', tipo: 'van', zona: 'Zona Oeste', v: 28, dir: 'Calle 14', oc: 88, kg: '1.230 de 1.400 kg', eta: '10:50', cos: [79, 81, 13, 6], dias: 88, km: '97.302' },
-    { id: '11', c: 'pc', nom: 'Patricia Cano', tipo: 'van', zona: 'Costanera', v: 34, dir: 'Av. del Río', oc: 64, kg: '900 de 1.400 kg', eta: '11:05', cos: [72, 81, 12, 11], dias: 205, km: '44.716' },
-    { id: '05', c: 'jt', nom: 'Julián Torres', tipo: 'van', zona: 'Depósito Centro', v: 0, dir: 'cargando en muelle 2', oc: 35, kg: '490 de 1.400 kg', eta: '13:00', cos: [76, 81, 13, 14], dias: 112, km: '72.415' },
+    { id: '07', c: 'mr', nom: 'Martín Ríos', tipo: 'semi', hue: 0, mod: 'Scania R 450', pat: 'AE 482 KD', zona: 'Ruta Norte', v: 38, dir: 'Av. Los Álamos', oc: 83, kg: [18420, 22000], cos: [231, 96, 38, 47], sec: [96, 94, 88, 54], pap: [9, 120, 74], srv: 5800, km: 184230, pj: 92, frio: 1 },
+    { id: '04', c: 'vg', nom: 'Vera Gil', tipo: 'van', mod: 'Ford Transit', pat: 'AF 119 QT', zona: 'Centro', v: 31, dir: 'Bv. Mitre', oc: 46, kg: [640, 1400], cos: [74, 81, 12, 9], sec: [71, 21], pap: [141, 210, 300], srv: 8900, km: 61080, pj: 97 },
+    { id: '12', c: 'rb', nom: 'Raúl Báez', tipo: 'semi', hue: 195, mod: 'Volvo FH 500', pat: 'AD 730 LM', zona: 'Puerto', v: 42, dir: 'Puente Viejo', oc: 94, kg: [26300, 28000], cos: [262, 96, 41, 22], sec: [98, 97, 95, 86], pap: [63, 41, 188], srv: 1200, km: 310544, pj: 78 },
+    { id: '09', c: 'eh', nom: 'Ernesto Heredia', tipo: 'semi', hue: 120, mod: 'Mercedes Actros', pat: 'AC 254 RB', zona: 'Parque Industrial', v: 54, dir: 'Colectora Sur', oc: 71, kg: [15600, 22000], cos: [228, 96, 36, 58], sec: [92, 88, 74, 30], pap: [27, 160, 95], srv: 11400, km: 226910, pj: 88, frio: 1 },
+    { id: '02', c: 'dl', nom: 'Darío Luna', tipo: 'van', mod: 'Ford Transit', pat: 'AE 903 WS', zona: 'Zona Oeste', v: 28, dir: 'Calle 14', oc: 88, kg: [1230, 1400], cos: [79, 81, 13, 6], sec: [95, 81], pap: [88, 75, 20], srv: 3100, km: 97302, pj: 90 },
+    { id: '11', c: 'pc', nom: 'Patricia Cano', tipo: 'van', mod: 'Ford Transit', pat: 'AF 448 HN', zona: 'Costanera', v: 34, dir: 'Av. del Río', oc: 64, kg: [900, 1400], cos: [72, 81, 12, 11], sec: [86, 42], pap: [205, 96, 260], srv: 9600, km: 44716, pj: 95 },
+    { id: '05', c: 'jt', nom: 'Julián Torres', tipo: 'van', mod: 'Ford Transit', pat: 'AE 117 CJ', zona: 'Depósito Centro', v: 0, dir: 'Cargando en muelle 2', oc: 35, kg: [490, 1400], cos: [76, 81, 13, 14], sec: [58, 12], pap: [112, 134, 140], srv: 6700, km: 72415, pj: 91 },
+    { id: '14', c: 'oa', nom: 'Omar Acosta', tipo: 'semi', hue: 330, mod: 'Volvo FH 460', pat: 'AD 066 VP', zona: 'Anillo Este', v: 61, dir: 'Anillo Este', oc: 79, kg: [20100, 25500], cos: [240, 96, 38, 23], sec: [94, 90, 82, 50], pap: [176, 59, 230], srv: 7300, km: 268870, pj: 84 },
   ];
-  const fl = (id) => F.find((f) => f.id === id);
-  // entregas: camión, inicio (min desde las 8), duración, cliente, estado (h hecha · c en curso · p pendiente · r en riesgo · o resuelta)
-  const B0 = [['07', 5, 50, 'Lácteos', 'h'], ['07', 75, 60, 'Mayorista Sur', 'h'], ['07', 145, 47, 'En viaje', 'c'], ['07', 200, 62, 'Almacén Rey', 'r'], ['07', 270, 62, 'Hotel Plaza', 'r'], ['07', 340, 62, 'Súper Norte', 'r'], ['07', 470, 95, 'Frigorífico Oeste', 'p'],
-    ['04', 15, 50, 'Café Mitre', 'h'], ['04', 85, 45, 'Vinoteca', 'h'], ['04', 142, 46, 'Bar Central', 'c'], ['04', 435, 60, 'Pastas Lola', 'p'], ['04', 520, 60, 'Rotisería 9', 'p'],
+  const CARA = (f, t, x = '') => `<img class="car" src="v4/${f.c}.jpg" alt="" style="width:${t}px;height:${t}px;flex:none;${x}">`;
+  const fl = (id) => F.find((f) => f.id === id), nomv = (f) => (f.tipo === 'semi' ? 'Camión ' : 'Furgón ') + f.id;
+  const B0 = [['07', 5, 60, 'Lácteos Sur', 'h'], ['07', 75, 60, 'Mayorista', 'h'], ['07', 200, 62, 'Almacén Rey', 'r'], ['07', 270, 62, 'Hotel Plaza', 'r'], ['07', 340, 62, 'Súper Norte', 'r'], ['07', 470, 95, 'Frigorífico Oeste', 'p'],
+    ['04', 15, 50, 'Café Mitre', 'h'], ['04', 80, 52, 'Vinoteca', 'h'], ['04', 142, 54, 'Bar Central', 'c'], ['04', 435, 60, 'Pastas Lola', 'p'], ['04', 520, 60, 'Rotisería 9', 'p'],
     ['12', 0, 130, 'Terminal 4', 'h'], ['12', 140, 125, 'Exportadora Delta', 'c'], ['12', 330, 130, 'Terminal 2', 'p'], ['12', 490, 110, 'Vuelta con carga', 'p'],
     ['09', 20, 95, 'Metalúrgica Paz', 'h'], ['09', 130, 95, 'Plásticos Ibera', 'c'], ['09', 260, 80, 'Envases Tres', 'p'], ['09', 370, 90, 'Química Luján', 'p'], ['09', 500, 90, 'Depósito Norte', 'p'],
-    ['02', 10, 40, 'Kiosco', 'h'], ['02', 62, 42, 'Farmacia', 'h'], ['02', 114, 46, 'Dietética', 'h'], ['02', 166, 46, 'Verdulería', 'c'], ['02', 224, 50, 'Bazar Nuevo', 'p'], ['02', 290, 56, 'Librería Faro', 'p'], ['02', 420, 60, 'Mercadito', 'p'],
-    ['11', 30, 70, 'Club Náutico', 'h'], ['11', 125, 60, 'Heladería Río', 'c'], ['11', 205, 70, 'Parador 3', 'p'], ['11', 300, 60, 'Hostería', 'p'], ['11', 450, 80, 'Muelle Viejo', 'p'],
-    ['05', 0, 60, 'Reparto zona 1', 'h'], ['05', 80, 80, 'Reparto zona 2', 'h'], ['05', 300, 70, 'Farmacia Vida', 'p'], ['05', 400, 80, 'Papelera Este', 'p']];
-  let B, sel = '07', modo = 'carga', vel = 38, velR = 38, resuelto = false, moviendo = false;
-  const X0 = 440, PX = 118 / 60, Y0 = 34, RH = 51, x = (m) => X0 + m * PX, y = (id) => Y0 + F.findIndex((f) => f.id === id) * RH;
-  const reset = () => { B = B0.map((b, i) => ({ i, f: b[0], m: b[1], d: b[2], n: b[3], e: b[4] })); resuelto = false; };
+    ['02', 5, 50, 'Kiosco 24', 'h'], ['02', 65, 56, 'Farmacia', 'h'], ['02', 135, 62, 'Verdulería', 'c'], ['02', 215, 60, 'Bazar Nuevo', 'p'], ['02', 285, 62, 'Librería Faro', 'p'], ['02', 440, 60, 'Mercadito', 'p'],
+    ['11', 30, 70, 'Club Náutico', 'h'], ['11', 125, 68, 'Heladería Río', 'c'], ['11', 205, 70, 'Parador 3', 'p'], ['11', 300, 60, 'Hostería', 'p'], ['11', 450, 80, 'Muelle Viejo', 'p'],
+    ['05', 0, 60, 'Zona 1', 'h'], ['05', 80, 65, 'Zona 2', 'h'], ['05', 300, 70, 'Farmacia Vida', 'p'], ['05', 400, 80, 'Papelera Este', 'p'],
+    ['14', 10, 130, 'Planta Norte', 'h'], ['14', 150, 130, 'Molino Este', 'c'], ['14', 340, 120, 'Cementera', 'p'],
+    ['', 215, 70, 'Clínica Sur', 'x', '320 kg · frágil', '05'], ['', 362, 66, 'Panadería Sol', 'x', '180 kg', '02'], ['', 372, 66, 'Vinos del Sur', 'x', '410 kg', '11'], ['', 540, 66, 'Ferretería', 'x', '260 kg', '05']];
+  const DEP = { '07': 'Centro', '04': 'Centro', '02': 'Centro', '05': 'Centro', '09': 'Norte', '14': 'Norte', '12': 'Puerto', '11': 'Puerto' }; let dep = '';
+  let B, sel = '07', vista = 'carga', scr = 'hoy', resuelto = false, filtro = 'todas';
+  const reset = () => { B = B0.map((b, i) => ({ i, f: b[0], m: b[1], d: b[2], n: b[3], e: b[4], x: b[5], ia: b[6] })); resuelto = false; }, pend = () => B.filter((b) => b.e === 'r').length;
+  let avT; const avisar = (h) => { const a = $('#aviso'); a.innerHTML = h; a.classList.add('ver'); clearTimeout(avT); avT = setTimeout(() => a.classList.remove('ver'), 3800); };
+  const contar = (el, v, d = 0, pre = '', ms = 1200) => { if (!el) return; const t0 = performance.now(), k = el._k = (el._k || 0) + 1; (function c() { if (el._k !== k) return; const q = ease((performance.now() - t0) / ms); el.textContent = pre + fmt(v * q, d); if (q < 1) requestAnimationFrame(c); })(); };
+
+  // ---------- flota ----------
+  const est = (f) => f.id === '07' && pend() ? ['al', '+25 min'] : f.v ? ['', 'En hora'] : ['', 'En muelle'];
+  const tint = (f) => f.hue ? `filter:hue-rotate(${f.hue}deg) saturate(${f.hue === 195 ? .62 : .5}) brightness(.9)` : '';
+  function pintarFlota() { $('#fls').innerHTML = F.map((f) => { const [c, t] = est(f), no = { todas: 0, ruta: !f.v, frio: !f.frio, dep: !!f.v }[filtro] || (dep && DEP[f.id] !== dep); return `<div class="fl ${f.id === sel ? 'sel' : ''} ${no ? 'no' : ''}" data-f="${f.id}"><div class="im ${f.tipo === 'van' ? 'v' : ''}"><img src="v4/${f.tipo === 'semi' ? 'camion' : 'furgon'}.png" style="${tint(f)}" alt=""></div><div style="flex:1;min-width:0"><div class="nu">${f.id}</div><div class="no2">${f.nom}</div><div class="bar"><i style="width:${f.oc}%"></i></div></div><span class="ptt ${c}">${t}</span></div>`; }).join(''); }
+  $('#chs').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; filtro = b.dataset.c; $$('#chs button').forEach((x) => x.classList.toggle('on', x === b)); pintarFlota(); };
 
   // ---------- camión ----------
-  const G = { semi: { w: 1290, h: 430, img: 'camion', l: 592, t: 121, s: 1, r: [[146, 371, 48], [484, 371, 48], [935, 371, 48], [1049, 371, 48]], c: [267, 15, 1012, 287], x: [285, 27, 975, 262], pis: 419, luz: [10, 330] }, van: { w: 870, h: 345, img: 'furgon', l: 900, t: 225, s: .94, r: [[152, 276, 60], [712, 276, 60]], x: [416, 24, 370, 205], pis: 335, luz: [28, 150] } };
-  function dibujarCamion(f) {
-    const g = G[f.tipo], c = $('#cml'); c.style.cssText = `left:${g.l}px;top:${g.t}px;width:${g.w}px;height:${g.h}px;transform-origin:0 100%;`;
-    const cc = g.c ? `inset(${g.c[1]}px ${g.w - g.c[0] - g.c[2]}px ${g.h - g.c[1] - g.c[3]}px ${g.c[0]}px)` : '';
-    c.innerHTML = `<div class="esca" style="position:absolute;inset:0;transform:scale(${g.s});transform-origin:0 100%"><div class="som" style="left:20px;top:${g.pis - 20}px;width:${g.w - 30}px;height:38px"></div>${g.r.map(([a, , r]) => `<div class="som" style="left:${a - r * 1.3}px;top:${g.pis - 11}px;width:${r * 2.6}px;height:20px"></div>`).join('')}<div class="cu"><img src="v4/${g.img}.png" alt="">${f.hue ? `<div class="tinte" style="clip-path:${cc};filter:hue-rotate(${f.hue}deg) saturate(${f.hue === 195 ? .62 : .5}) brightness(${f.hue === 195 ? .8 : .95})"></div>` : ''}<div class="rx" style="left:${g.x[0]}px;top:${g.x[1]}px;width:${g.x[2]}px;height:${g.x[3]}px;clip-path:inset(0 100% 0 0);${f.tipo === 'van' ? 'border-radius:14px 60px 20px 14px;background-size:250% 100%;background-position:0 0' : ''}">${f.tipo === 'van' ? `<div class="vac" style="width:${100 - f.oc}%"></div>` : ''}</div>${g.r.map(([a, b, r]) => `<div class="rue" style="left:${a - r}px;top:${b - r}px;width:${r * 2}px;height:${r * 2}px;background:url(v4/${g.img}.png) ${-(a - r)}px ${-(b - r)}px/${g.w}px ${g.h}px"></div>`).join('')}</div><div class="barr" style="top:${g.x[1] - 14}px;height:${g.x[3] + 28}px;left:${g.x[0]}px"></div></div>`;
-    const h = $('#haz'), hx = g.l + g.luz[0] * g.s, hy = g.t + g.h - (g.h - g.luz[1]) * g.s; h.style.cssText = `left:${hx - 760}px;top:${hy - 90}px;width:760px;height:180px`;
-  }
+  const G = { semi: { w: 1290, h: 430, img: 'camion', l: 50, t: 120, s: .61, r: [[146, 371, 48], [484, 371, 48], [935, 371, 48], [1049, 371, 48]], c: [267, 15, 1012, 287], x: [285, 27, 975, 262], pis: 419 }, van: { w: 870, h: 345, img: 'furgon', l: 160, t: 122, s: .68, r: [[152, 276, 60], [712, 276, 60]], x: [416, 24, 370, 205], pis: 335 } };
   let rxOn = false;
-  function rayos(on) {
-    if (on === rxOn) return; rxOn = on; const r = $('.rx'), b = $('.barr'), g = G[fl(sel).tipo], o = { duration: 1300, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' };
-    r.animate([{ clipPath: on ? 'inset(0 100% 0 0)' : 'inset(0 0 0 0)' }, { clipPath: on ? 'inset(0 0 0 0)' : 'inset(0 0 0 100%)' }], o);
-    b.animate([{ left: g.x[0] + 'px', opacity: 1 }, { opacity: 1, offset: .9 }, { left: g.x[0] + g.x[2] + 'px', opacity: 0 }], o);
+  function dibujarCamion(f) {
+    const g = G[f.tipo], c = $('#cml'), alto = g.h * g.s; g.y = 398 - alto; c.style.cssText = `left:${g.l}px;top:${398 - g.h}px;width:${g.w}px;height:${g.h}px;transform:scale(${g.s})`;
+    const cc = g.c ? `inset(${g.c[1]}px ${g.w - g.c[0] - g.c[2]}px ${g.h - g.c[1] - g.c[3]}px ${g.c[0]}px)` : ''; rxOn = false;
+    c.innerHTML = `<div class="mo" style="position:absolute;inset:0"><div class="som" style="left:20px;top:${g.pis - 22}px;width:${g.w - 30}px;height:42px"></div><div class="cu"><img src="v4/${g.img}.png" alt="">${f.hue ? `<div class="tinte" style="clip-path:${cc};filter:hue-rotate(${f.hue}deg) saturate(${f.hue === 195 ? .62 : .5}) brightness(${f.hue === 195 ? .8 : .95})"></div>` : ''}<div class="rx" style="left:${g.x[0]}px;top:${g.x[1]}px;width:${g.x[2]}px;height:${g.x[3]}px;clip-path:inset(0 100% 0 0);${f.tipo === 'van' ? 'border-radius:14px 60px 20px 14px;background-size:250% 100%;background-position:0 0' : ''}">${f.tipo === 'van' ? `<div class="vac" style="width:${100 - f.oc}%"></div>` : ''}</div>${g.r.map(([a, b, r]) => `<div class="rue" style="left:${a - r}px;top:${b - r}px;width:${r * 2}px;height:${r * 2}px;background:url(v4/${g.img}.png) ${-(a - r)}px ${-(b - r)}px/${g.w}px ${g.h}px"></div>`).join('')}</div><div class="barr" style="top:${g.x[1] - 14}px;height:${g.x[3] + 28}px;left:${g.x[0]}px"></div></div>`;
   }
-  // etiquetas: [x, y del punto sobre el camión, alto de la línea (negativo = hacia arriba), rótulo, valor, unidad, alerta]
+  function rayos(on) { if (on === rxOn) return; rxOn = on; const g = G[fl(sel).tipo], o = { duration: 1300, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' }; $('.rx').animate([{ clipPath: on ? 'inset(0 100% 0 0)' : 'inset(0 0 0 0)' }, { clipPath: on ? 'inset(0 0 0 0)' : 'inset(0 0 0 100%)' }], o); $('.barr').animate([{ left: g.x[0] + 'px', opacity: 1 }, { opacity: 1, offset: .9 }, { left: g.x[0] + g.x[2] + 'px', opacity: 0 }], o); }
+  // [x, y sobre el dibujo, largo de la línea, rótulo, valor, unidad, alerta]
   function etiquetas(f) {
-    const s = f.tipo === 'semi', c = f.cos, p = f.dias < 15;
-    return { carga: s ? [[470, 210, -165, f.frio ? 'Congelados · 12 pallets' : 'Exportación · 14 pallets', f.frio ? '−18,2' : '14.100', f.frio ? '°C' : 'kg'], [760, 210, -165, f.frio ? 'Lácteos · 14 pallets' : 'Exportación · 12 pallets', f.frio ? '3,1' : '12.200', f.frio ? '°C' : 'kg'], [1010, 120, -75, 'Libre atrás', f.frio ? '2,3' : '0,8', 'metros']] : [[480, 150, -170, 'Pedidos a bordo', { '04': '3', '02': '9', '11': '6', '05': '4' }[f.id], 'cajas y bolsas'], [700, 90, -110, 'Lugar libre', 100 - f.oc, '%']],
-      costos: s ? [[90, 170, -150, 'Chofer', '$' + c[1], 'por km'], [380, 385, -190, 'Gasoil', '$' + c[0], 'por km', c[0] > 230], [760, 120, -100, 'Viajes vacíos', '$' + c[3], 'por km'], [1049, 371, -190, 'Cubiertas', '$' + c[2], 'por km']] : [[290, 90, -110, 'Chofer', '$' + c[1], 'por km'], [600, 130, -150, 'Gasoil', '$' + c[0], 'por km'], [712, 276, -110, 'Cubiertas', '$' + c[2], 'por km']],
-      papeles: s ? [[90, 170, -150, 'Licencia', 'mar 2027', '✓'], [380, 385, -190, 'Service', 'en 5.800', 'km'], [700, 120, -100, 'Seguro y habilitación', 'al día', '✓'], [1049, 371, -190, 'Revisión técnica', 'vence en ' + f.dias, 'días', p]] : [[290, 90, -110, 'Licencia', 'al día', '✓'], [500, 130, -150, 'Seguro', 'al día', '✓'], [712, 276, -110, 'Revisión técnica', 'en ' + f.dias, 'días']], ruta: [] }[modo];
+    const s = f.tipo === 'semi', c = f.cos, al = f.pap[0] < 15;
+    return { carga: s ? [[420, 190, 88, f.frio ? 'Congelados · 12 pallets' : 'Exportación · 14 pallets', f.frio ? '−18,2' : fmt(f.kg[0] * .54), f.frio ? '°C' : 'kg'], [705, 190, 88, f.frio ? 'Lácteos · 14 pallets' : 'Exportación · 12 pallets', f.frio ? '3,1' : fmt(f.kg[0] * .46), f.frio ? '°C' : 'kg'], [985, 130, 48, 'Libre atrás', f.frio ? '2,3' : '0,8', 'm']] : [[480, 130, 70, 'A bordo', B.filter((b) => b.f === f.id && b.e !== 'h').length, 'pedidos'], [720, 90, 42, 'Lugar libre', 100 - f.oc, '%']],
+      costos: s ? [[100, 160, 58, 'Chofer', '$ ' + c[1], 'por km'], [400, 340, 120, 'Gasoil', '$ ' + c[0], 'por km', c[0] > 250], [760, 120, 50, 'Viajes vacíos', '$ ' + c[3], 'por km', c[3] > 45], [1049, 371, 140, 'Cubiertas', '$ ' + c[2], 'por km']] : [[260, 90, 42, 'Chofer', '$ ' + c[1], 'por km'], [540, 130, 70, 'Gasoil', '$ ' + c[0], 'por km'], [712, 276, 110, 'Cubiertas', '$ ' + c[2], 'por km']],
+      papeles: s ? [[100, 160, 58, 'Licencia', f.pap[2], 'días'], [400, 340, 120, 'Service en', fmt(f.srv), 'km', f.srv < 2000], [760, 120, 50, 'Seguro', f.pap[1], 'días'], [1049, 371, 140, 'Revisión técnica', f.pap[0], 'días', al]] : [[260, 90, 42, 'Licencia', f.pap[2], 'días', f.pap[2] < 30], [540, 130, 70, 'Seguro', f.pap[1], 'días'], [712, 276, 110, 'Revisión técnica', f.pap[0], 'días']] }[vista];
   }
-  function pintarEts(f) {
-    const g = G[f.tipo]; $('#ets').innerHTML = etiquetas(f).map(([a, b, l, t, v, u, al], i) => `<div class="et ${al ? 'al' : ''}" style="left:${g.l + a * g.s}px;top:${g.t + g.h - (g.h - b) * g.s}px;opacity:0;transform:translateY(12px)"><div class="li" style="top:${l}px;height:${-l}px"></div><div class="pu"></div><div class="ca" style="bottom:${-l}px"><small>${t}</small><b>${v}<em>${u}</em></b></div></div>`).join('');
-    $$('.et').forEach((e, i) => setTimeout(() => { e.style.opacity = 1; e.style.transform = 'none'; }, 700 + i * 130));
+  function pintarEts() { const f = fl(sel), g = G[f.tipo]; $('#ets').innerHTML = etiquetas(f).map(([a, b, l, t, v, u, al]) => `<div class="et ${al ? 'al' : ''}" style="left:${g.l + a * g.s}px;top:${g.y + b * g.s}px;opacity:0;transform:translateY(10px)"><i style="top:${-l}px;height:${l}px"></i><u></u><div style="bottom:${l}px"><small>${t}</small><b>${v}<em>${u}</em></b></div></div>`).join(''); $$('.et').forEach((e, i) => setTimeout(() => { e.style.opacity = 1; e.style.transform = 'none'; }, 350 + i * 120)); }
+  function cabeza() {
+    const f = fl(sel), [c, t] = est(f), tot = f.cos.reduce((a, b) => a + b), N = { carga: [f.oc, '%', `${fmt(f.kg[0])} de ${fmt(f.kg[1])} kg`], costos: [tot, 'por km', 'Costo de este mes'], papeles: [Math.min(...f.pap), 'días', 'Primer vencimiento'] }[vista];
+    $('#ch').innerHTML = `<div style="position:absolute;left:28px;top:22px"><div class="fila" style="gap:14px"><span style="font-size:34px;font-weight:300;letter-spacing:-.04em">${nomv(f)}</span><span class="pas ${c || 'ok'}">${t}</span></div><div class="s" style="margin-top:7px;font-size:14.5px">${f.mod} · ${f.pat} · ${fmt(f.km)} km</div></div>
+     <div class="seg" style="position:absolute;left:366px;top:26px" id="seg">${[['carga', 'Carga'], ['costos', 'Costos'], ['papeles', 'Papeles']].map(([a, b]) => `<button data-v="${a}" class="${a === vista ? 'on' : ''}">${b}</button>`).join('')}</div>
+     <div style="position:absolute;right:28px;top:20px;text-align:right"><div class="n" style="font-size:62px"><span id="gn"></span><em>${N[1]}</em></div><div class="s" style="margin-top:6px">${N[2]}</div></div>`;
+    contar($('#gn'), N[0], 0, vista === 'costos' ? '$' : '');
+    const g = G[f.tipo], z = $('#secs'); z.style.left = g.l + g.x[0] * g.s + 'px'; z.style.width = g.x[2] * g.s + 'px'; const kk = f.kg[0] / f.sec.reduce((a, b) => a + b);
+    z.innerHTML = f.sec.map((s, i) => `<div><div class="bar" style="height:4px"><i style="width:0;background:${s > 96 ? 'var(--or)' : ''}" data-w="${s}"></i></div><div class="a"><b>${s} %</b>${f.sec.length > 2 ? fmt(s * kk) + ' kg' : ['adelante', 'atrás'][i]}</div></div>`).join(''); requestAnimationFrame(() => requestAnimationFrame(() => $$('#secs i').forEach((e) => e.style.width = e.dataset.w + '%')));
   }
-  let nT = 0;
-  function numero(f) {
-    const tot = f.cos.reduce((a, b) => a + b, 0), N = { carga: ['Caja ocupada', f.kg, f.oc, '%', 330], ruta: ['Próxima entrega', f.zona, f.id !== '07' ? f.eta : resuelto ? '15:58' : '+25', resuelto || f.id !== '07' ? 'h' : 'min', resuelto || f.id !== '07' ? 210 : 300], costos: ['Cuesta cada kilómetro', 'este mes', '$' + tot, '', 250], papeles: ['Primer vencimiento', 'revisión técnica', f.dias, f.dias === 1 ? 'día' : 'días', f.dias > 99 ? 240 : 330] }[modo];
-    $('#num').innerHTML = `<div class="t">${f.tipo === 'semi' ? 'Camión' : 'Furgón'} ${f.id}<span>${N[0]} · ${N[1]}</span></div><div class="g" style="font-size:${N[4]}px"><span id="gn">${N[2]}</span><em>${N[3]}</em></div>`;
-    $('#num .g').animate([{ transform: 'translateX(-60px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 800, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    const lim = parseInt(String(N[2]).replace(/\D/g, '')); if (/^\+?\$?\d+$/.test(String(N[2]))) { const pre = String(N[2]).replace(/\d+/, ''), t0 = ahora(), k = ++nT; (function c() { if (k !== nT) return; const q = ease((ahora() - t0) / 1.2); $('#gn').textContent = pre + Math.round(lim * q); if (q < 1) requestAnimationFrame(c); })(); } else nT++;
-    const ACC = { carga: ['Ver la caja por dentro', () => rayos(!rxOn)], ruta: null, costos: null, papeles: f.dias < 30 ? ['Sacar turno para la revisión', (b) => { b.textContent = '✓ Turno el lunes 4 a las 8:30'; b.style.background = 'var(--ok)'; }] : null }[modo];
-    $('#cta').innerHTML = `<div class="chip"><img src="v4/${f.c}.jpg" alt=""><div><b>${f.nom}</b><span id="vk">${f.v ? f.v + ' km/h · ' : ''}${f.dir}</span></div></div>${ACC && f.tipo === 'semi' ? `<span class="bt" id="ac">${modo === 'carga' ? (rxOn ? 'Cerrar la caja' : ACC[0]) : ACC[0]}</span>` : ''}`;
-    if ($('#ac')) $('#ac').onclick = (e) => { ACC[1](e.currentTarget); if (modo === 'carga') e.currentTarget.textContent = rxOn ? 'Cerrar la caja' : ACC[0]; };
+  function verVista(v) { vista = v; cabeza(); pintarEts(); rayos(v === 'carga'); }
+  $('#ch').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) verVista(b.dataset.v); };
+
+  // ---------- paradas, indicadores, aviso, alarmas ----------
+  function paradas() {
+    const f = fl(sel), L = B.filter((b) => b.f === sel).sort((a, b) => a.m - b.m), h = L.filter((b) => b.e === 'h').length;
+    $('#pt').textContent = 'Entregas de hoy'; $('#pt2').textContent = `${h} de ${L.length} hechas`;
+    $('#par').innerHTML = L.map((b) => `<div class="pa ${b.e}"><u></u><b>${hora(b.m)}${b.e === 'r' ? '<em>+25</em>' : ''}</b><span>${b.n}</span><small>${{ h: 'Entregado', c: 'Ahora', p: 'Pendiente', r: 'Llega tarde', o: 'Reasignado' }[b.e]}</small></div>`).join('');
   }
-  function verModo(m, rapido) {
-    modo = m; const f = fl(sel); $$('.modos span').forEach((s) => s.classList.toggle('on', s.dataset.m === m)); $('#lienzo').classList.toggle('ruta', m === 'ruta');
-    const c = $('#cml'); if (!moviendo) c.animate([{ transform: getComputedStyle(c).transform }, { transform: m === 'ruta' ? 'translateX(-2100px)' : 'none' }], { duration: 1100, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'forwards' }); $('#haz').style.display = m === 'ruta' ? 'none' : '';
-    if (rxOn && m !== 'carga') rayos(false);
-    pintarEts(f); numero(f); if (m === 'ruta') mapa(); else if (m === 'carga' && !rxOn && !rapido) { setTimeout(() => { if (modo === 'carga' && !moviendo) { rayos(true); if ($('#ac')) $('#ac').textContent = 'Cerrar la caja'; } }, 900); }
+  const linea = (v, w, h) => { const a = Math.min(...v), b = Math.max(...v); return v.map((y, i) => [i * w / (v.length - 1), h - (y - a) / (b - a) * h]); }, dd = (p) => 'M' + p.map((q) => q.map((n) => n.toFixed(1)).join(' ')).join('L');
+  function indicadores() {
+    const w = 134, h = 74, ot = pend() ? 94.2 : 98.1, A = linea([88, 90, 89, 92, 91, 93, ot], w, h), Z = linea([29, 30, 29.6, 30.8, 30.4, 31, 31.4], w, h - 10), C = [446, 438, 441, 430, 425, 419, 412], V = [14, 13, 12, 12, 10, 10, 9];
+    const g = [
+      ['A tiempo y completas', ot, 1, '', '%', '▲ 3,1 en el mes', 0, `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path d="${dd(A)}L${w} ${h}L0 ${h}Z" fill="url(#ga)"/><path d="${dd(A)}" fill="none" stroke="#F5F3EF" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${w}" cy="${A[6][1]}" r="4.500" fill="#FF7A2F"/>`],
+      ['Ocupación de la flota', 87, 0, '', '%', '▲ 6 en el mes', 0, Array.from({ length: 31 }, (_, i) => { const a = Math.PI * (1 + i / 30), on = i / 30 <= .87, r = 64; return `<path d="M${67 + Math.cos(a) * r} ${74 + Math.sin(a) * r}L${67 + Math.cos(a) * (r - 13)} ${74 + Math.sin(a) * (r - 13)}" stroke="${i === 26 ? '#FF7A2F' : on ? '#F5F3EF' : 'rgba(255,255,255,.18)'}" stroke-width="${i === 26 ? 3.5 : 2}" stroke-linecap="round"/>`; }).join('')],
+      ['Costo por km', 412, 0, '$', '', '▼ 8 % en el mes', 0, C.map((c, i) => { const x = 4 + i * 21, y = 74 - (c - 395) * 1.4; return `<path d="M${x} 74V${y}" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="4.500" fill="${i === 6 ? '#FF7A2F' : '#F5F3EF'}"/>`; }).join('')],
+      ['Km sin carga', 9, 0, '', '%', '▼ 2,4 en el mes', 0, V.map((v, i) => `<rect x="${i * 19.8}" y="${74 - v * 5}" width="14" height="${v * 5}" rx="5" fill="${i === 6 ? '#FF7A2F' : `rgba(245,243,239,${.25 + i * .07})`}"/>`).join('')],
+      ['Gasoil cada 100 km', 31.4, 1, '', 'L', '▲ 1,2 por el 12', 1, `<path d="M0 44H${w}" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 5"/><path d="${dd(Z)}" fill="none" stroke="#F5F3EF" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${w}" cy="0" r="4.500" fill="#FF7A2F"/>`]];
+    $('#kps').innerHTML = g.map(([t, v, d, p, u, vr, m, s], i) => `<div class="kp" style="left:${8 + i * 174}px;width:174px;${i ? '' : 'border:0'}"><div class="s">${t}</div><div class="n"><span></span><em>${u}</em></div><div class="v ${m ? 'm' : ''}">${vr}</div><svg width="${w}" height="${h}">${s}</svg></div>`).join(''); $$('#kps .n span').forEach((e, i) => contar(e, g[i][1], g[i][2], g[i][3]));
   }
-  $$('.modos span').forEach((s) => s.addEventListener('click', () => verModo(s.dataset.m)));
-  function elegir(id) {
-    if (id === sel || moviendo) return; moviendo = true; sel = id; $$('.fi').forEach((e) => e.classList.toggle('sel', e.dataset.f === id)); const f = fl(id), c = $('#cml'); $('#ets').innerHTML = ''; vel = 90;
-    if (modo === 'ruta') { dibujarCamion(f); rxOn = false; moviendo = false; vel = f.v; verModo('ruta'); return; }
-    c.animate([{ transform: 'none' }, { transform: 'translateX(-2100px)' }], { duration: 750, easing: 'cubic-bezier(.6,0,.9,.6)', fill: 'forwards' }).onfinish = () => { dibujarCamion(f); rxOn = false; numero(f); vel = f.v; c.animate([{ transform: 'translateX(1500px)' }, { transform: 'none' }], { duration: 1150, easing: 'cubic-bezier(.1,.7,.2,1)', fill: 'forwards' }).onfinish = () => { moviendo = false; verModo(modo); }; };
+  function aviso() {
+    const n = pend(); $('#pa').classList.toggle('ok', !n);
+    $('#pa').innerHTML = n ? `<div class="fila"><span class="av1" style="color:#FFA36E;font-size:15px">✦ La IA detectó un corte</span><span class="der s">hace 2 min</span></div><div class="fila" style="margin-top:18px;gap:18px"><div class="n" style="font-size:66px;white-space:nowrap">+25<em style="font-size:.28em">min</em></div><div style="font-size:15px;line-height:1.42;color:var(--t2)">${n === 1 ? 'Una entrega del 07 llega' : n + ' entregas del 07 llegan'} tarde. El 04 está a 1,8 km y tiene lugar.</div></div><div class="fila" style="gap:10px;margin-top:20px"><button class="bt" data-a="pasar">Pasar ${n === 1 ? 'la entrega' : 'las ' + n} al 04</button><button class="bt g" data-a="ruta">Ver en el mapa</button></div>`
+      : `<div class="fila"><span class="av1" style="color:var(--ok);font-size:15px">✓ Resuelto</span><span class="der s">recién</span></div><div class="fila" style="margin-top:18px;gap:18px"><div class="n" style="font-size:66px">11:20</div><div style="font-size:15px;line-height:1.42;color:var(--t2)">Las entregas llegan en hora. Los clientes ya tienen el aviso por WhatsApp.</div></div><div class="fila" style="gap:10px;margin-top:20px"><button class="bt ok" data-a="viajes">Ver los viajes</button><button class="bt g" data-a="deshacer">Deshacer</button></div>`;
+  }
+  const AL = [['Tres entregas fuera de horario', '07', '10:40', 1], ['Bajaron 38 L de gasoil en 4 min', '12', '10:12', 1], ['Parada no prevista de 22 min', '14', '9:58', 0], ['Revisión técnica vence en 9 días', '07', 'ayer', 0]];
+  let turno = false;
+  function alarmas() { const ok = [!pend(), false, false, turno]; $('#alc').textContent = ok.filter((x) => !x).length + ' activas'; $('#als').innerHTML = AL.map(([t, f, h, k], i) => `<div class="ar ${k ? 'f' : ''} ${ok[i] ? 'ok' : ''}" data-al="${i}"><i></i><b>${t}</b><span>${f} · ${ok[i] ? 'resuelta' : h}</span></div>`).join(''); }
+
+  // ---------- mapa ----------
+  const R = { '07': 'M1197 955H718V608H1020', '04': 'M825 465H937', '12': 'M160 608H395', '09': 'M1590 1010V750', '02': 'M512 90V335', '11': 'M392 205L398 465', '05': 'M1225 905h1', '14': 'M1750 310Q1690 390 1668 490Q1645 610 1690 720' };
+  const PLAN = 'M1052 608H1197V335H1590V205', R04 = 'M937 465H1197V335H1590V205', R7B = 'M937 608V750H1197V955', PAR = [['Almacén Rey', 1197, 465], ['Hotel Plaza', 1400, 335], ['Súper Norte', 1590, 205]];
+  const pv = document.createElementNS('http://www.w3.org/2000/svg', 'path'), POS = {}; F.forEach((f) => { pv.setAttribute('d', R[f.id]); const L = pv.getTotalLength(); POS[f.id] = Array.from({ length: 201 }, (_, i) => { const p = pv.getPointAtLength(L * i / 200); return [p.x, p.y]; }); });
+  const donde = (f, t) => { const u = f.id === '07' ? .8 + .12 * Math.min(1, t / 120) : f.id === '04' ? .1 + .8 * (.5 - .5 * Math.cos(t / 22)) : .5 - .42 * Math.cos(t / (26 + +f.id)), p = POS[f.id], i = Math.min(199, Math.floor(u * 200)), k = u * 200 - i; return [p[i][0] + (p[i + 1][0] - p[i][0]) * k, p[i][1] + (p[i + 1][1] - p[i][1]) * k]; };
+  function mapa(id, vb, k, grande) {
+    const r07 = sel === '07' || sel === '04' || grande, ok = !pend(), tx = (x, y, t, al) => { const w = (t.length * 7.4 + 22) * k; return `<g><rect x="${x - w / 2}" y="${y - 14 * k}" width="${w}" height="${28 * k}" rx="${9 * k}" fill="${al ? '#FF7A2F' : 'rgba(17,20,27,.92)'}"/><text x="${x}" y="${y + 4.8 * k}" text-anchor="middle" font-size="${13.5 * k}" fill="${al ? '#1A0C03' : '#F5F3EF'}" font-weight="${al ? 600 : 450}">${t}</text></g>`; };
+    const pin = (f) => { const s = f.id === sel, r = (s ? 22 : 16) * k; return `<g class="pin" data-pin="${f.id}" style="cursor:pointer"><circle r="${r + 3 * k}" fill="${s ? '#FF7A2F' : '#F5F3EF'}"/><clipPath id="${id}c${f.id}"><circle r="${r}"/></clipPath><image href="v4/${f.c}.jpg" x="${-r}" y="${-r}" width="${2 * r}" height="${2 * r}" clip-path="url(#${id}c${f.id})"/><g transform="translate(${r + 20 * k} 0)"><rect x="${-14 * k}" y="${-12 * k}" width="${28 * k}" height="${24 * k}" rx="${8 * k}" fill="rgba(17,20,27,.92)"/><text y="${4.8 * k}" text-anchor="middle" font-size="${13.5 * k}" fill="#F5F3EF">${f.id}</text></g></g>`; };
+    $('#' + id).innerHTML = `<svg width="100%" height="100%" viewBox="${vb}" preserveAspectRatio="xMidYMid slice"><image href="v5/mapa.jpg" width="1920" height="1200" style="filter:brightness(1.45) contrast(1.04)"/>
+     ${r07 ? `<path d="${R['07']}" fill="none" stroke="#FF7A2F" stroke-width="${4.5 * k}" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" class="tz"/>${ok ? `<path d="${R7B}" fill="none" stroke="#FF7A2F" stroke-width="${3 * k}" stroke-dasharray="${1 * k} ${8 * k}" stroke-linecap="round"/>` : ''}<path d="${ok ? R04 : PLAN}" fill="none" stroke="${ok ? '#5FD3A2' : '#FFA36E'}" stroke-width="${(ok ? 4.5 : 3) * k}" stroke-linecap="round" stroke-linejoin="round" ${ok ? 'pathLength="100" stroke-dasharray="100" class="tz"' : `stroke-dasharray="${1 * k} ${8 * k}"`}/>
+     <circle cx="1052" cy="608" fill="none" stroke="#FF7A2F" stroke-width="${2 * k}"><animate attributeName="r" values="${8 * k};${30 * k}" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="1052" cy="608" r="${7 * k}" fill="#FF7A2F" stroke="#14161C" stroke-width="${2.5 * k}"/>
+     ${PAR.map(([n, x, y], i) => `<circle cx="${x}" cy="${y}" r="${6 * k}" fill="#14161C" stroke="${ok ? '#5FD3A2' : '#FFA36E'}" stroke-width="${3 * k}"/>` + tx(x + [54, 0, -14][i] * k, y + [22, 26, -26][i] * k, n)).join('')}${tx(1052, 608 + 34 * k, 'Corte', 1)}` : `<path d="${R[sel]}" fill="none" stroke="#FF7A2F" stroke-width="${4 * k}" stroke-linecap="round" pathLength="100" stroke-dasharray="100" class="tz"/>`}
+     ${F.filter((f) => f.id !== sel).concat(fl(sel)).map(pin).join('')}</svg>`;
+    $$('#' + id + ' .tz').forEach((t) => t.animate([{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], { duration: 1600, easing: 'ease-out' }));
+  }
+  function mapas() {
+    const f = fl(sel), c = sel === '07' || sel === '04' ? [1130, 545] : POS[sel][100], w = 760, h = w, x = Math.max(0, Math.min(1920 - w, c[0] - w / 2)), y = Math.max(0, Math.min(1200 - h, c[1] - h / 2 + 50));
+    mapa('m1', `${x} ${y} ${w} ${h}`, w / 440); if (scr === 'mapa') mapa('m2', '0 70 1920 985', 1.026, 1);
+    const p = B.filter((b) => b.f === sel && 'pro'.includes(b.e)).sort((a, b) => a.m - b.m)[0], info = `${CARA(f, 44)}<div><div style="font-size:15.5px;font-weight:500">${f.nom}</div><div class="s" style="margin-top:2px" id="vk">${f.dir}${f.v ? ` · ${f.v} km/h` : ''}</div></div>`;
+    $('#mch').innerHTML = info + `<div class="der" style="text-align:right"><div class="n" style="font-size:26px">${p ? hora(p.m + (p.e === 'r' ? 25 : 0)) : '—'}</div><div class="s" style="margin-top:3px;${p && p.e === 'r' ? 'color:#FFA36E' : ''}">${p ? p.n : 'Sin entregas'}</div></div>`;
+    $('#mf').innerHTML = `<div class="fila" style="gap:14px">${info}</div><div class="fila" style="margin:22px 0 6px"><div><div class="n" style="font-size:54px">${f.oc}<em>%</em></div><div class="s" style="margin-top:6px">Ocupación</div></div><div style="margin-left:34px"><div class="n" style="font-size:54px">${p ? hora(p.m + (p.e === 'r' ? 25 : 0)) : '—'}</div><div class="s" style="margin-top:6px">${p ? p.n : 'Sin entregas'}</div></div></div>${(sel === '07' || sel === '04') && pend() ? '<button class="bt" data-a="pasar" style="width:100%;margin-top:18px">Pasar las entregas al 04</button>' : '<button class="bt g" data-a="hoy" style="width:100%;margin-top:18px">Ver el vehículo</button>'}`;
   }
 
-  // ---------- maqueta ----------
-  const R07 = 'M412 712 C450 668 490 625 520 585 C530 570 548 566 565 556 L640 474 Q650 464 680 462', RS = 'M680 462 H886 V396 H1050', R04 = 'M735 530 V462 H886 V396 H1050';
-  const PIN = { '07': [590, 529], '04': [735, 500], '12': [968, 700], '09': [1090, 538], '02': [735, 352], '11': [985, 262], '05': [850, 530] };
-  function mapa() {
-    const f = fl(sel), a07 = sel === '07' || sel === '04', px = (p) => [p[0] * 1.5, (p[1] - 225) * 1.5];
-    $('#msv').innerHTML = a07 ? `<path d="${R07}" stroke="#FF5A0A" stroke-width="5" fill="none" stroke-linecap="round" pathLength="100" stroke-dasharray="100" class="tz"/><path d="${resuelto ? R04 : RS}" stroke="${resuelto ? '#0B8F62' : '#FF5A0A'}" stroke-width="${resuelto ? 5 : 3.5}" fill="none" stroke-linecap="round" ${resuelto ? 'pathLength="100" stroke-dasharray="100" class="tz"' : 'stroke-dasharray="1 9"'}/>${[[790, 462], [886, 430], [1000, 396]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="6" fill="#fff" stroke="${resuelto ? '#0B8F62' : '#FF5A0A'}" stroke-width="3"/>`).join('')}<circle cx="655" cy="464" r="13" fill="rgba(255,90,10,.3)"><animate attributeName="r" values="7;24" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="1.4s" repeatCount="indefinite"/></circle><circle cx="655" cy="464" r="7" fill="#C22F00" stroke="#fff" stroke-width="2.5"/>` : '';
-    $$('.tz').forEach((t) => t.animate([{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], { duration: 1500, easing: 'ease-out' }));
-    const pl = (p, t, c = '', dx = 0, dy = 0) => { const [a, b] = px(p); return `<span class="pl ${c}" style="left:${a + dx}px;top:${b + dy}px">${t}</span>`; };
-    $('#mpi').innerHTML = F.map((v) => { const [a, b] = px(PIN[v.id]); return b < 80 || b > 545 ? '' : `<img class="pin" src="v4/${v.c}.jpg" style="left:${a}px;top:${b}px;${v.id === sel ? 'border-color:#FF5A0A;transform:scale(1.25)' : ''}" alt="">` + pl(PIN[v.id], v.id, '', 30, -14); }).join('') + (a07 ? pl([655, 464], 'Corte en Av. Los Álamos', 'al', -90, -52) + pl([790, 462], 'Almacén Rey', '', -40, 14) + pl([886, 430], 'Hotel Plaza', '', 16, -14) + pl([1000, 396], 'Súper Norte', '', -44, -44) : '');
+  // ---------- viajes ----------
+  const X0 = 756, PX = 110 / 60, Y0 = 206, RH = 104, bx = (m) => X0 + m * PX, by = (id) => Y0 + F.findIndex((f) => f.id === id) * RH;
+  const sinA = () => B.filter((b) => b.e === 'x');
+  function viajes() {
+    let h = `<div style="position:absolute;left:276px;top:118px"><h2>Pedidos sin camión</h2><div class="s" style="margin-top:5px">${sinA().length ? 'Arrastralos a una fila' : 'Todo asignado'}</div></div><div class="fila" style="position:absolute;left:582px;right:52px;top:116px"><h2>Viajes de hoy</h2><span class="s" style="margin-left:14px" id="vjt">${B.filter((b) => b.f).length} entregas en 8 vehículos</span><button class="bt der ${pend() ? '' : 'ok'}" data-a="${pend() ? 'pasar' : 'deshacer'}">${pend() ? 'Pasar las ' + pend() + ' del 07 al 04' : '✓ Sin demoras · Deshacer'}</button></div>`;
+    for (let i = 0; i <= 10; i++) h += `<span class="hh" style="left:${bx(i * 60)}px;top:178px">${i === 3 ? '' : 8 + i + ':00'}</span><i class="vl" style="left:${bx(i * 60)}px;top:204px;height:832px"></i>`;
+    h += F.map((f, i) => `<div class="fi ${i % 2 ? '' : 'par'}" data-r="${f.id}" style="left:566px;right:36px;top:${by(f.id)}px;height:98px"><div class="q"><span class="nu">${f.id}</span>${CARA(f, 42)}<div><b>${f.nom.split(' ')[0]}</b><small style="${est(f)[0] ? 'color:#FFA36E' : ''}">${est(f)[1]}</small></div></div></div>`).join('');
+    let k = 0; h += B.map((b) => { const s = b.e === 'x', w = b.d * PX - 5; return `<div class="bq ${b.e}" data-b="${b.i}" style="left:${s ? 272 : bx(b.m)}px;top:${s ? 186 + k++ * 84 : by(b.f) + 18}px;width:${s ? 246 : w}px;${s ? 'height:72px;padding-top:14px' : ''}"><b>${b.n}</b><small>${hora(b.m)}${s ? ' · ' + b.x : b.d > 80 ? ' a ' + hora(b.m + b.d) : ''}</small></div>`; }).join('');
+    h += `<div style="position:absolute;left:272px;top:890px;width:246px;font-size:14.5px;line-height:1.45;color:var(--t2)">${sinA().length ? '✦ La IA encontró lugar para todos, sin sumar horas extra.' : '✦ Quedó todo asignado. Ningún chofer pasa de sus horas.'}</div><button class="bt ${sinA().length ? '' : 'g'}" data-a="${sinA().length ? 'ubicar' : 'hoy'}" style="position:absolute;left:272px;top:986px;width:246px">${sinA().length ? 'Que los ubique la IA' : 'Volver a la torre'}</button><div id="ah" style="left:${bx(162)}px;top:178px;height:858px"><b>10:42</b></div>`;
+    $('#tab').innerHTML = h; $('#mv').textContent = B.filter((b) => b.f).length;
   }
-
-  // ---------- tablero ----------
-  const est = (f) => f.id === '07' && !resuelto ? ['al', '+25 min'] : f.v ? ['', 'En hora'] : ['no', 'En muelle'];
-  function pintarTab() {
-    let h = ''; for (let i = 0; i <= 12; i++) h += `<span class="hh" style="left:${x(i * 60)}px">${8 + i}:00</span><i class="vl" style="left:${x(i * 60)}px"></i>`;
-    h += F.map((f) => { const [c, t] = est(f); return `<div class="fi ${f.id === sel ? 'sel' : ''}" data-f="${f.id}" style="top:${y(f.id)}px"><div class="q"><span class="nn" style="color:var(--ink);font-size:22px">${f.id}</span><img src="v4/${f.c}.jpg" alt=""><div><b>${f.nom}</b><span>${f.zona}</span></div></div><span class="es ${c}">${t}</span></div>`; }).join('');
-    h += B.map((b) => `<div class="bq ${b.e}" data-b="${b.i}" style="left:${x(b.m)}px;top:${y(b.f) + 5}px;width:${b.d * PX - 5}px">${b.e === 'c' ? `<i class="av" style="width:${Math.min(96, (162 - b.m) / b.d * 100)}%"></i>` : ''}<span>${b.e === 'o' ? '✓ ' : ''}${b.n}</span></div>`).join('') + '<div id="ah"><b>10:42</b></div>';
-    $('#tab').innerHTML = h;
-  }
-  const KP = () => [['A tiempo y completas', resuelto ? 98.1 : 94.2, 1, '%', '▲ 3,1'], ['Ocupación', 87, 0, '%', '▲ 6'], ['Costo por km', 412, 0, '$', '▼ 8 %'], ['Km vacíos', 9, 0, '%', '▼ 2,4'], ['Gasoil', 31.4, 1, 'L/100 km', '▲ 1,2', 1]];
-  function pintarKp(anim) { const t0 = ahora(); (function c() { const k = anim ? ease((ahora() - t0) / 1.4) : 1; $('#kp').innerHTML = KP().map(([t, v, d, u, w, m]) => `<div><small>${t}</small><b>${u === '$' ? '$' : ''}${fmt(v * k, d)}${u === '$' ? '' : `<em>${u}</em>`}<i class="${m ? 'm' : ''}">${w}</i></b></div>`).join(''); if (k < 1) requestAnimationFrame(c); })(); }
-  let avT = 0;
-  function aviso(html, ok) { const a = $('#av'); a.classList.toggle('ok', !!ok); a.innerHTML = html; a.animate([{ transform: 'scale(.97)' }, { transform: 'scale(1.015)' }, { transform: 'none' }], { duration: 500 }); }
-  const pend = () => B.filter((b) => b.e === 'r').length;
-  function avisoBase() { const n = pend(); if (n) aviso(`<span><b>✦ Corte en Av. Los Álamos.</b> ${n === 1 ? '1 entrega del 07 llega' : n + ' entregas del 07 llegan'} tarde. El 04 está a 1,8 km y tiene lugar.</span><span class="b" data-pasar>Pasar al 04</span>`); }
-  function resolver() { if (pend()) return avisoBase(); resuelto = true; pintarKp(); const e = $('.fi[data-f="07"] .es'); e.className = 'es'; e.textContent = 'En hora'; aviso('<span><b>✓ Las 3 entregas llegan en hora.</b> Los clientes ya tienen el nuevo horario por WhatsApp.</span><span class="b" data-des>Deshacer</span>', true); if (modo === 'ruta') { mapa(); numero(fl(sel)); } }
-  function mover(b, f, ms = 900) {
-    const e = $(`[data-b="${b.i}"]`), t0 = parseFloat(e.style.top), t1 = y(f) + 5; b.f = f; if (b.e === 'r' && f !== '07') b.e = 'o'; e.classList.add('mv'); e.style.top = t1 + 'px';
-    e.animate([{ transform: `translateY(${t0 - t1}px)` }, { transform: `translate(26px, ${(t0 - t1) / 2}px) scale(1.12) rotate(-2deg)`, offset: .5 }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => { e.className = 'bq ' + b.e; e.firstElementChild.textContent = (b.e === 'o' ? '✓ ' : '') + b.n; };
-  }
-  function pasar() { const r = B.filter((b) => b.e === 'r'); if (!r.length) return; r.forEach((b, i) => setTimeout(() => mover(b, '04'), i * 260)); setTimeout(resolver, r.length * 260 + 900); }
   const libre = (f, b) => !B.some((o) => o !== b && o.f === f && o.m < b.m + b.d && b.m < o.m + o.d);
-  // arrastrar una entrega a otro camión
-  let dr = null;
-  $('#tab').addEventListener('pointerdown', (e) => { const n = e.target.closest('.bq.p,.bq.r,.bq.o'); if (!n) return; const k = $('#lienzo').getBoundingClientRect().width / 1920; dr = { n, b: B[n.dataset.b], y0: e.clientY, x0: e.clientX, k, d: 0 }; n.setPointerCapture(e.pointerId); });
-  const filaEn = (cy, d) => { const r = $('#tab').getBoundingClientRect(), i = Math.floor(((cy - r.top) / d.k - Y0) / RH); return F[i] && F[i].id; };
-  $('#tab').addEventListener('pointermove', (e) => { if (!dr) return; dr.d = Math.hypot(e.clientX - dr.x0, e.clientY - dr.y0); if (dr.d < 4) return; dr.n.classList.add('mv'); dr.n.style.transform = `translate(${(e.clientX - dr.x0) / dr.k}px, ${(e.clientY - dr.y0) / dr.k}px) scale(1.06)`; const f = filaEn(e.clientY, dr); $$('.fi').forEach((r) => r.classList.toggle('cae', r.dataset.f === f && f !== dr.b.f && libre(f, dr.b))); });
-  const soltar = (e) => {
-    if (!dr) return; const d = dr; dr = null; $$('.fi').forEach((r) => r.classList.remove('cae')); d.n.classList.remove('mv');
-    if (d.d < 4) return elegir(d.b.f); const f = filaEn(e.clientY, d), tr = d.n.style.transform; d.n.style.transform = '';
-    if (f && f !== d.b.f && libre(f, d.b)) { const era = d.b.e; d.n.style.top = y(f) + 5 + 'px'; d.b.f = f; if (era === 'r') d.b.e = 'o'; d.n.className = 'bq ' + d.b.e; d.n.firstElementChild.textContent = (d.b.e === 'o' ? '✓ ' : '') + d.b.n; if (era === 'r') resolver(); else aviso(`<span><b>✓ ${d.b.n} pasó al ${f}.</b> Le avisé a ${fl(f).nom.split(' ')[0]} y al cliente.</span>`, true); }
-    else { d.n.animate([{ transform: tr }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,1.5,.5,1)' }); if (f && f !== d.b.f) { clearTimeout(avT); aviso(`<span><b>El ${f} está ocupado a esa hora.</b> Probá con otro camión.</span>`); avT = setTimeout(() => pend() ? avisoBase() : resolver(), 2600); } }
-  };
-  $('#tab').addEventListener('pointerup', soltar); $('#tab').addEventListener('pointercancel', soltar);
-  document.addEventListener('click', (e) => { if (e.target.closest('[data-pasar]')) return pasar(); if (e.target.closest('[data-des]')) { reset(); pintarTab(); pintarKp(); avisoBase(); if (modo === 'ruta') { mapa(); numero(fl(sel)); } return; } const f = e.target.closest('.fi'); if (f) elegir(f.dataset.f); });
-  function pedido() {
-    if (B.some((b) => b.n === 'Clínica Sur')) return; const b = { i: B.length, f: '05', m: 212, d: 70, n: 'Clínica Sur', e: 'o' }; B.push(b); pintarTab(); const e = $(`[data-b="${b.i}"]`);
-    e.animate([{ transform: 'translateY(-420px) scale(1.5)', opacity: 0 }, { transform: 'translateY(-420px) scale(1.5)', opacity: 1, offset: .3 }, { transform: 'none', opacity: 1 }], { duration: 1500, easing: 'cubic-bezier(.5,0,.2,1)' }); e.style.zIndex = 30;
-    aviso('<span><b>✦ Pedido nuevo: Clínica Sur.</b> Lo puse en el 05, que sale del depósito y pasa por ahí a las 11:30.</span>', true); clearTimeout(avT); avT = setTimeout(() => pend() ? avisoBase() : 0, 6000);
+  function volar(b, f) { const e = $(`[data-b="${b.i}"]`), a = [parseFloat(e.style.left), parseFloat(e.style.top)], z = [bx(b.m), by(f) + 18]; b.f = f; b.e = 'o'; e.className = 'bq o mv'; e.style.cssText = `left:${z[0]}px;top:${z[1]}px;width:${b.d * PX - 5}px`; const X = a[0] - z[0], Y = a[1] - z[1]; e.animate([{ transform: `translate(${X}px,${Y}px)` }, { transform: `translate(${X / 2 + 20}px,${Y / 2}px) scale(1.12) rotate(-2deg)`, offset: .5 }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.5,0,.2,1)' }).onfinish = () => e.classList.remove('mv'); }
+  function refrescar() { resuelto = !pend(); pintarFlota(); cabeza(); pintarEts(); paradas(); indicadores(); aviso(); alarmas(); mapas(); viajes(); }
+  let ocupado = false;
+  function pasar() { const r = B.filter((b) => b.e === 'r'); if (!r.length || ocupado) return; ocupado = true; const v = scr === 'viajes'; if (v) r.forEach((b, i) => setTimeout(() => volar(b, '04'), i * 230)); else { r.forEach((b) => { b.f = '04'; b.e = 'o'; }); } setTimeout(() => { ocupado = false; refrescar(); avisar('<b>Las 3 entregas pasaron al 04.</b> Vera y los clientes ya tienen el aviso.'); }, v ? r.length * 230 + 950 : 350); }
+  function ubicar() { const r = sinA(); if (!r.length || ocupado) return; ocupado = true; let n = 0; r.forEach((b, i) => { const f = [b.ia, ...F.map((q) => q.id)].find((q) => libre(q, b)); if (!f) return; b.f = f; b.e = 'x'; n++; setTimeout(() => volar(b, f), i * 260); }); setTimeout(() => { ocupado = false; refrescar(); avisar(`<b>${n} pedidos ubicados.</b> Ninguno pisa otra entrega.`); }, r.length * 260 + 950); }
+  let dr = null; const tb = $('#tab'), filaEn = (cy, k) => { const i = Math.floor(((cy - tb.getBoundingClientRect().top) / k - Y0) / RH); return F[i] && F[i].id; };
+  tb.addEventListener('pointerdown', (e) => { const n = e.target.closest('.bq.p,.bq.r,.bq.o,.bq.x'); if (!n || ocupado) return; dr = { n, b: B[n.dataset.b], x: e.clientX, y: e.clientY, k: tb.getBoundingClientRect().width / 1920, d: 0 }; n.setPointerCapture(e.pointerId); });
+  tb.addEventListener('pointermove', (e) => { if (!dr) return; dr.d = Math.hypot(e.clientX - dr.x, e.clientY - dr.y); if (dr.d < 4) return; dr.n.classList.add('mv'); dr.n.style.transform = `translate(${(e.clientX - dr.x) / dr.k}px,${(e.clientY - dr.y) / dr.k}px) scale(1.05)`; const f = filaEn(e.clientY, dr.k); $$('.fi').forEach((r) => r.classList.toggle('cae', r.dataset.r === f && f !== dr.b.f && libre(f, dr.b))); });
+  const soltar = (e) => { if (!dr) return; const d = dr; dr = null; $$('.fi').forEach((r) => r.classList.remove('cae')); d.n.classList.remove('mv'); if (d.d < 4) { d.n.style.transform = ''; return; } const f = filaEn(e.clientY, d.k), tr = d.n.style.transform; d.n.style.transform = '';
+    if (f && f !== d.b.f && libre(f, d.b)) { const x = d.b.e === 'x' || d.b.e === 'r'; d.b.f = f; if (x) d.b.e = 'o'; refrescar(); avisar(`<b>${d.b.n} va con el ${f}.</b> Le avisé a ${fl(f).nom.split(' ')[0]} y al cliente.`); }
+    else { d.n.animate([{ transform: tr }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.3,1.5,.5,1)' }); if (f && f !== d.b.f) avisar(`<b>El ${f} está ocupado a las ${hora(d.b.m)}.</b> Probá con otro.`); } };
+  tb.addEventListener('pointerup', soltar); tb.addEventListener('pointercancel', soltar);
+
+  // ---------- costos ----------
+  const CC = ['#FF7A2F', '#F5F3EF', 'rgba(245,243,239,.55)', 'rgba(245,243,239,.25)'], CN = ['Gasoil', 'Chofer', 'Cubiertas', 'Viajes vacíos'];
+  let revisado = false;
+  function costos() {
+    const P = linea([452, 446, 438, 441, 430, 425, 419, 412], 360, 190), mes = ['may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    $('#s-costos').innerHTML = `<div class="p gh" style="left:252px;top:96px;width:420px;height:470px;padding:26px 30px"><h2>Costo por km</h2><div class="s" style="margin-top:5px">Promedio de los cuatro camiones</div><div class="fila" style="align-items:flex-end;margin-top:16px"><div class="n" style="font-size:88px" id="cn"></div><span class="pas ok" style="margin:0 0 12px 18px">8 % menos</span></div><svg width="360" height="220" style="margin-top:22px;overflow:visible"><defs><linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FF7A2F" stop-opacity=".34"/><stop offset="1" stop-color="#FF7A2F" stop-opacity="0"/></linearGradient></defs><path d="${dd(P)}L360 190L0 190Z" fill="url(#gc)"/><path d="${dd(P)}" fill="none" stroke="#F5F3EF" stroke-width="2"/><circle cx="360" cy="190" r="6" fill="#FF7A2F"/>${mes.map((m, i) => `<text x="${i * 51.4}" y="218" font-size="13.5" fill="rgba(245,243,239,.54)" text-anchor="${i ? i === 7 ? 'end' : 'middle' : 'start'}">${m}</text>`).join('')}</svg></div>
+    <div class="p g2" style="left:252px;top:582px;width:420px;height:474px;padding:26px 30px"><h2>¿Y si cambia algo?</h2><div class="fila" style="margin-top:38px;font-size:16px"><span class="mu">Precio del gasoil</span><span class="der" id="r1t"></span></div><input type="range" id="r1" min="-10" max="30" value="0"><div class="fila" style="margin-top:30px;font-size:16px"><span class="mu">Km sin carga</span><span class="der" id="r2t"></span></div><input type="range" id="r2" min="3" max="20" value="9"><div class="fila" style="margin-top:42px;padding-top:34px;border-top:1px solid var(--li)"><div><div class="n" style="font-size:58px" id="sc"></div><div class="s" style="margin-top:8px">por km</div></div><div class="der" style="text-align:right"><div class="n" style="font-size:38px" id="sm"></div><div class="s" style="margin-top:8px" id="smt"></div></div></div></div>
+    <div class="p g3" style="left:688px;top:96px;width:760px;height:960px;padding:26px 28px"><h2>En qué se va cada kilómetro</h2><div class="fila" style="gap:24px;margin-top:14px">${CN.map((n, i) => `<span class="fila s" style="gap:8px"><i style="width:10px;height:10px;border-radius:3px;background:${CC[i]}"></i>${n}</span>`).join('')}</div>${F.slice().sort((a, b) => b.cos.reduce((x, y) => x + y) - a.cos.reduce((x, y) => x + y)).map((f, i) => { const t = f.cos.reduce((a, b) => a + b); return `<div class="cf" data-f="${f.id}" data-ir="hoy" data-vi="costos" style="top:${118 + i * 101}px">${CARA(f, 46)}<div style="width:132px"><div style="font-size:15.5px;font-weight:500">${nomv(f)}</div><div class="s">${f.nom}</div></div><div class="pi">${f.cos.map((c, j) => `<i style="width:0;background:${CC[j]}" data-w="${c * .92}"></i>`).join('')}</div><div class="der n" style="font-size:28px">$${t}</div></div>`; }).join('')}</div>
+    <div class="p ga ${revisado ? 'ok' : ''}" style="left:1464px;top:96px;width:432px;height:470px;padding:26px 30px"><span class="av1" style="color:#FFA36E;font-size:15px">✦ La IA encontró una pérdida</span><div class="n" style="font-size:104px;margin-top:20px;font-size:88px">38<em style="font-size:.26em">litros</em></div><div style="font-size:16.5px;line-height:1.5;color:var(--t2);margin-top:16px">El camión 12 perdió 38 litros en 4 minutos, detenido en el puerto. El motor estaba apagado.</div><button class="bt ${revisado ? 'ok' : ''}" data-a="revisar" style="position:absolute;left:30px;bottom:26px">${revisado ? '✓ Inspección pedida' : 'Pedir una inspección'}</button><svg width="372" height="96" viewBox="0 0 420 96" preserveAspectRatio="xMinYMid meet" style="position:absolute;left:30px;bottom:92px;overflow:visible"><path d="M0 14 60 17 120 19 180 22 210 23 236 70 300 71 360 72 420 73" fill="none" stroke="#F5F3EF" stroke-width="2" stroke-linejoin="round"/><path d="M210 23 236 70" stroke="#FF7A2F" stroke-width="4" stroke-linecap="round"/><text x="0" y="96" font-size="15" fill="rgba(245,243,239,.54)">10:00</text><text x="223" y="96" font-size="15" fill="#FFA36E" text-anchor="middle">10:12</text><text x="420" y="96" font-size="15" fill="rgba(245,243,239,.54)" text-anchor="end">Nivel del tanque</text></svg></div>
+    <div class="p g2" style="left:1464px;top:582px;width:432px;height:474px;padding:26px 30px"><h2>Viajes que vuelven vacíos</h2><div class="s" style="margin-top:5px">Dónde conviene buscar carga de vuelta</div>${[['Parque Industrial', 34, '09'], ['Ruta Norte', 27, '07'], ['Anillo Este', 14, '14'], ['Puerto', 12, '12']].map(([z, v, f], i) => `<div style="margin-top:${i ? 44 : 36}px"><div class="fila" style="font-size:15.5px"><span>${z}</span><span class="mu" style="margin-left:8px">camión ${f}</span><span class="der" style="font-weight:350;font-size:20px">${v} %</span></div><div class="bar" style="height:5px;margin-top:10px"><i style="width:${v * 2.6}%;${i ? '' : 'background:var(--or)'}"></i></div></div>`).join('')}</div>`;
+    contar($('#cn'), 412, 0, '$'); requestAnimationFrame(() => requestAnimationFrame(() => $$('.cf i[data-w]').forEach((e) => e.style.width = e.dataset.w + 'px')));
+    const sim = () => { const g = +$('#r1').value, v = +$('#r2').value, c = 412 + 240.25 * g / 100 + 37.5 * (v / 9 - 1), d = (c - 412) * 38000; $('#r1t').textContent = (g > 0 ? '+' : '') + g + ' %'; $('#r2t').textContent = v + ' %'; $('#sc').textContent = '$' + fmt(c); $('#sm').textContent = '$' + (Math.abs(d) < 500 ? '0' : fmt(Math.abs(d) / 1000) + ' mil'); $('#sm').style.color = d > 500 ? '#FFA36E' : d < -500 ? 'var(--ok)' : ''; $('#smt').textContent = d > 500 ? 'más por mes' : d < -500 ? 'de ahorro por mes' : 'igual que hoy'; }; $('#r1').oninput = $('#r2').oninput = sim; sim();
   }
 
-  // ---------- movimiento ----------
-  let d1 = 0, d2 = 0, d3 = 0, giro = 0, ult = 0;
+  // ---------- flota ----------
+  function flota() {
+    const dia = (d) => `<span class="g" style="${d < 30 ? 'color:#FFA36E' : ''}">${d}</span> <span class="mu">días</span>`;
+    $('#s-flota').innerHTML = `<div class="p g3" style="left:252px;top:96px;width:1644px;height:960px;padding:24px 28px"><div class="fila"><h2>Vencimientos</h2><span class="s" style="margin-left:14px">Lo que vence en menos de 30 días está en naranja</span><span class="der pas ${turno ? 'ok' : 'al'}">${turno ? 'Turno pedido para el 07' : 'El 07 queda parado en 9 días'}</span></div><table style="margin-top:12px"><tr><th style="width:250px">Vehículo</th><th>Chofer</th><th style="width:215px">Próximo service</th><th>Revisión técnica</th><th>Seguro</th><th>Licencia</th><th>Manejo</th><th></th></tr>${F.map((f) => { const m = f.pap[0] < 30, h = f.tu; return `<tr><td><div class="fila" style="gap:16px"><div class="fl" style="padding:0;height:52px;pointer-events:none"><div class="im ${f.tipo === 'van' ? 'v' : ''}"><img src="v4/${f.tipo === 'semi' ? 'camion' : 'furgon'}.png" style="${tint(f)}" alt=""></div></div><div><span class="g">${f.id}</span><small>${f.mod}</small></div></div></td><td><div class="fila" style="gap:12px">${CARA(f, 42)}${f.nom}</div></td><td><span class="${f.srv < 2000 ? '' : 'mu'}" style="${f.srv < 2000 ? 'color:#FFA36E' : ''}">en ${fmt(f.srv)} km</span><div class="bar" style="width:160px;margin-top:10px;height:4px"><i style="width:${100 - f.srv / 150}%;${f.srv < 2000 ? 'background:var(--or)' : ''}"></i></div></td><td>${h ? '<span style="color:var(--ok)">Turno el lunes 4, 8:30</span>' : dia(f.pap[0])}</td><td>${dia(f.pap[1])}</td><td>${dia(f.pap[2])}</td><td><span class="g">${f.pj}</span> <span class="mu">/ 100</span></td><td style="text-align:right;padding:0"><button class="bt ${m && !h ? '' : 'g'}" ${m && !h ? `data-a="turno" data-t="${f.id}"` : `data-f="${f.id}" data-ir="hoy" data-vi="papeles"`}>${m && !h ? 'Sacar turno' : 'Ver vehículo'}</button></td></tr>`; }).join('')}</table></div>`;
+  }
+
+  // ---------- navegación ----------
+  $('#deps').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; dep = dep === b.dataset.d ? '' : b.dataset.d; $$('#deps button').forEach((x) => x.classList.toggle('on', x.dataset.d === dep)); if (scr !== 'hoy') ir('hoy'); pintarFlota(); };
+  function ir(s) { scr = s; if ($('#resp').classList.contains('ver')) demo.cerrar(); $('#tit').textContent = { hoy: 'Torre de control', mapa: 'Mapa en vivo', viajes: 'Viajes', costos: 'Costos', flota: 'Flota y papeles' }[s]; $$('.scr').forEach((e) => e.classList.toggle('on', e.id === 's-' + s)); $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.s === s)); if (s === 'mapa') mapas(); if (s === 'viajes') viajes(); if (s === 'costos') costos(); if (s === 'flota') flota(); if (s === 'hoy') { indicadores(); } }
+  let mov = 0;
+  function elegir(id, v) {
+    if (v) vista = v; if (id === sel) { if (v) verVista(v); return; } sel = id; pintarFlota(); paradas(); mapas(); $('#ets').innerHTML = ''; const k = ++mov, m = $('.mo');
+    m.animate([{ transform: 'none' }, { transform: 'translateX(-1500px)' }], { duration: 480, easing: 'cubic-bezier(.6,0,.9,.6)', fill: 'forwards' }).onfinish = () => { if (k !== mov) return; dibujarCamion(fl(id)); cabeza(); $('.mo').animate([{ transform: 'translateX(1500px)' }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.1,.7,.2,1)' }).onfinish = () => { if (k === mov) { pintarEts(); if (vista === 'carga') rayos(true); } }; };
+  }
+  $('#tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) ir(b.dataset.s); };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-a]'), t = e.target;
+    if (a) { const k = a.dataset.a; if (k === 'pasar') pasar(); else if (k === 'ubicar') ubicar(); else if (k === 'deshacer') { reset(); refrescar(); } else if (k === 'ruta') ir('mapa'); else if (k === 'turno') { fl(a.dataset.t).tu = 1; if (a.dataset.t === '07') turno = true; flota(); alarmas(); avisar(`<b>Turno sacado para el ${a.dataset.t}.</b> Lunes 4 a las 8:30, sin viajes a esa hora.`); } else if (k === 'revisar') { revisado = true; costos(); avisar('<b>Inspección pedida para el 12.</b> El taller lo recibe hoy a las 18:00.'); } else ir(k); return; }
+    const p = t.closest('[data-pin]'); if (p && scr === 'mapa') return elegir(p.dataset.pin);
+    if (t.closest('#pm')) return ir('mapa'); const al = t.closest('[data-al]'); if (al) { const i = +al.dataset.al; if (i === 3) return ir('flota'); if (i === 1) return ir('costos'); elegir(AL[i][1]); return; }
+    const f = t.closest('[data-f]'); if (f) { if (f.dataset.ir) ir(f.dataset.ir); elegir(f.dataset.f, f.dataset.vi); }
+  });
+  let giro = 0, ult = 0;
   function cuadro() {
-    const t = ahora(), dt = Math.min(.05, t - ult); ult = t; velR += (vel - velR) * dt * 1.6; const k = velR / 38;
-    d1 = (d1 + 5 * k * dt) % 4096; d2 = (d2 + 95 * k * dt) % 4096; d3 = (d3 + 640 * k * dt) % 4096; giro -= 640 * k * dt / 48;
-    $('#c1').style.transform = `translate3d(${d1}px,0,0)`; $('#c2').style.transform = `translate3d(${d2}px,0,0)`; $('#c3').style.transform = `translate3d(${d3}px,0,0)`;
-    $$('.rue').forEach((r) => r.style.transform = `rotate(${giro}rad)`); const cu = $('.cu'); if (cu) cu.style.transform = `translateY(${(Math.sin(t * 9) * .8 + Math.sin(t * 5.3) * .9) * Math.min(1, k)}px)`;
-    $$('.rue').forEach((r) => r.style.translate = `0 ${-(Math.sin(t * 9) * .8 + Math.sin(t * 5.3) * .9) * Math.min(1, k)}px`);
-    const vk = $('#vk'), f = fl(sel); if (vk && f.v && Math.floor(t * 1.5) !== Math.floor((t - dt) * 1.5)) vk.textContent = Math.round(f.v + Math.sin(t * .8) * 2) + ' km/h · ' + f.dir;
-    const ah = $('#ah'); if (ah) { const m = 162 + t / 60; ah.style.left = x(m) + 'px'; $$('.hh').forEach((h) => h.style.opacity = Math.abs(parseFloat(h.style.left) - x(m)) < 48 ? 0 : 1); ah.firstChild.textContent = '10:' + String(42 + Math.floor(t / 60)).padStart(2, '0'); }
+    const t = ahora(), dt = Math.min(.05, t - ult), f = fl(sel); ult = t;
+    if (scr === 'hoy') { const k = f.v ? 1 : 0; giro -= dt * 7 * k; const y = (Math.sin(t * 9) * .7 + Math.sin(t * 5.3) * .8) * k, cu = $('.cu'); if (cu) cu.style.transform = `translateY(${y}px)`; $$('.rue').forEach((r) => { r.style.transform = `translateY(${-y}px) rotate(${giro}rad)`; }); if (k && Math.floor(t * 1.2) !== Math.floor((t - dt) * 1.2)) $('#vk').textContent = `${f.dir} · ${Math.round(f.v + Math.sin(t * .8) * 2)} km/h`; }
+    if (scr === 'hoy' || scr === 'mapa') $$(scr === 'hoy' ? '#m1 .pin' : '#m2 .pin').forEach((p) => { const q = donde(fl(p.dataset.pin), t); p.setAttribute('transform', `translate(${q[0].toFixed(1)} ${q[1].toFixed(1)})`); });
     requestAnimationFrame(cuadro);
   }
   const escribir = (n, txt, cps) => new Promise((r) => { let i = 0; const f = () => { n.innerHTML = txt.slice(0, ++i) + '<span class="cursor"></span>'; i < txt.length ? setTimeout(f, 1000 / cps) : (n.textContent = txt, r()); }; f(); });
+  const PAN = ['hoy', 'mapa', 'viajes', 'costos', 'flota'];
   window.demo = {
-    menu() { const o = ['carga', 'ruta', 'costos', 'papeles']; verModo(o[(o.indexOf(modo) + 1) % 4]); }, tocar() { if (modo !== 'carga') return verModo('carga'); rayos(!rxOn); }, simular: pasar, lead: pedido,
+    menu() { ir(PAN[(PAN.indexOf(scr) + 1) % 5]); }, tocar() { ir('hoy'); if (vista !== 'carga') verVista('carga'); else rayos(!rxOn); }, simular: pasar, ir, elegir,
+    lead() { if (B.some((b) => b.n === 'Hotel del Lago')) return; B.push({ i: B.length, f: '', m: 440, d: 66, n: 'Hotel del Lago', e: 'x', x: '150 kg', ia: '14' }); viajes(); ir('viajes'); avisar('<b>Entró un pedido: Hotel del Lago.</b> 150 kg para las 15:20.'); },
     noche(v = !document.body.classList.contains('noche')) { document.body.classList.toggle('noche', v); },
-    async preguntar(p = '¿Quién recibe tarde hoy?', r) { r = r || (pend() ? `Almacén Rey, Hotel Plaza y Súper Norte, por el <b>corte en Los Álamos</b>. Si pasás las tres entregas al <b>04</b>, llegan en hora y el 07 sigue directo al frigorífico.` : 'Nadie. <b>Las entregas de hoy están en horario.</b>'); await escribir($('#preg-t'), p, 22); const q = $('#resp'); q.innerHTML = ''; q.classList.add('ver'); setTimeout(() => escribir(q, r.replace(/<\/?b>/g, ''), 48).then(() => { q.innerHTML = r; }), 300); },
-    cerrar() { $('#resp').classList.remove('ver'); },
+    async preguntar(p = '¿Quién recibe tarde hoy?', r) { r = r || (pend() ? 'Almacén Rey, Hotel Plaza y Súper Norte, por el <b>corte en Los Álamos</b>. Si las pasás al <b>04</b>, llegan en hora y el 07 sigue directo al frigorífico.' : 'Nadie. <b>Las entregas de hoy están en horario.</b>'); await escribir($('#preg-t'), p, 22); const q = $('#resp'); q.innerHTML = ''; q.classList.add('ver'); setTimeout(() => escribir(q, r.replace(/<\/?b>/g, ''), 48).then(() => { q.innerHTML = r; }), 300); },
+    cerrar() { $('#resp').classList.remove('ver'); $('#preg-t').textContent = 'Preguntale a la IA por el reparto'; },
   };
-  $('#preg').addEventListener('click', () => $('#resp').classList.contains('ver') ? demo.cerrar() : demo.preguntar()); $('#luna').addEventListener('click', () => demo.noche());
+  $('#nt').onclick = () => demo.noche(); $('#asi').onclick = $('#preg').onclick = () => $('#resp').classList.contains('ver') ? demo.cerrar() : demo.preguntar();
 
   let V = { s: 1, x: 0, y: 0 };
   function ajustar() {
@@ -264,24 +320,19 @@ body:not(.tour) #fondoT,body:not(.tour) #marcaG,body:not(.tour) .tt{display:none
     const m = $('#marcaG'), fs = Math.min(innerWidth * .24, 420); m.style.fontSize = fs + 'px'; m.style.top = b - fs * .92 + 'px';
   }
   addEventListener('resize', ajustar); ajustar();
-  function enfocar(a, b, z, ms = 1100, blur = 6) {
-    if (z > 1 && innerHeight > innerWidth) z *= 1.55; const c = $('#cam'), fin = `translate(${innerWidth / 2 - z * (V.x + a * V.s)}px, ${innerHeight / 2 - z * (V.y + b * V.s)}px) scale(${z})`;
-    c.animate([{ transform: c.style.transform || 'none' }, { transform: fin }], { duration: ms, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }); Camara.desenfocar(blur, ms); c.style.transform = fin;
-  }
-  // este recorrido arranca pegado al camión y recién después muestra la pantalla entera
+  function enfocar(a, b, z, ms = 1100, blur = 6) { if (z > 1 && innerHeight > innerWidth) z *= 1.55; const c = $('#cam'), fin = `translate(${innerWidth / 2 - z * (V.x + a * V.s)}px, ${innerHeight / 2 - z * (V.y + b * V.s)}px) scale(${z})`; c.animate([{ transform: c.style.transform || 'none' }, { transform: fin }], { duration: ms, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }); Camara.desenfocar(blur, ms); c.style.transform = fin; }
   function tour() {
-    const at = (ms, f) => setTimeout(f, ms), t2 = $('#tt2'); t2.style.opacity = 0; enfocar(1000, 380, 2.1, 10, 0); Camara.destapar(); verModo('carga');
-    at(3300, () => { enfocar(960, 540, 1, 1700, 3); t2.style.opacity = 1; });
-    at(6000, () => { t2.style.opacity = 0; verModo('ruta'); enfocar(1130, 330, 1.7, 1300); });
-    at(9200, () => enfocar(840, 760, 1.75, 1100)); at(10300, pasar);
-    at(13600, () => { enfocar(1200, 330, 1.45, 1200); verModo('costos'); });
-    at(16400, () => elegir('12')); at(19300, () => demo.noche(true));
-    at(20600, () => { enfocar(960, 540, 1, 1500, 3); t2.style.opacity = 1; });
+    const at = (ms, f) => setTimeout(f, ms), t2 = $('#tt2'); Camara.destapar(); verVista('carga'); enfocar(960, 540, 1, 10, 0);
+    at(2600, () => { t2.style.opacity = 0; enfocar(1000, 335, 1.8, 1200); });
+    at(5600, () => verVista('costos')); at(7800, () => enfocar(1676, 430, 2.1, 1100)); at(10200, pasar);
+    at(13200, () => { ir('viajes'); enfocar(1000, 560, 1.4, 1200); }); at(14800, ubicar);
+    at(18200, () => { ir('costos'); enfocar(1068, 560, 1.35, 1100); });
+    at(21200, () => { ir('hoy'); verVista('carga'); enfocar(960, 540, 1, 1500, 3); t2.style.opacity = 1; });
   }
-  reset(); pintarTab(); pintarKp(true); avisoBase(); dibujarCamion(fl(sel)); requestAnimationFrame(cuadro);
-  if (TOUR) { document.body.classList.add('tour'); ajustar(); Camara.tapar('#EDEAE3'); Camara.listo().then(tour); } else { $('#cml').animate([{ transform: 'translateX(1500px)' }, { transform: 'none' }], { duration: 1500, easing: 'cubic-bezier(.1,.7,.2,1)' }); setTimeout(() => verModo('carga'), 1100); }
+  reset(); dibujarCamion(fl(sel)); refrescar(); requestAnimationFrame(cuadro);
+  if (TOUR) { document.body.classList.add('tour'); ajustar(); Camara.tapar('#0D0F14'); Camara.listo().then(tour); } else { $('.mo').animate([{ transform: 'translateX(1500px)' }, { transform: 'none' }], { duration: 1400, easing: 'cubic-bezier(.1,.7,.2,1)' }); setTimeout(() => rayos(true), 1500); }
 })();
 </script>
 <script src="../comun/conexiones.js"></script><script src="../comun/atajos.js"></script>
-<script>Conexiones.montar({fuentes:[['GPS de los camiones','gps'],['Sensores de frío','frio'],['Facturación y pedidos','erp'],['WhatsApp de clientes','chat'],['Planilla de rutas','planilla']],centro:'rumbo',color:'#FF5B14',color2:'#FF2E63',tema:'claro'});</script>
+<script>Conexiones.montar({fuentes:[['GPS de los camiones','gps'],['Sensores de frío','frio'],['Facturación y pedidos','erp'],['WhatsApp de clientes','chat'],['Planilla de rutas','planilla']],centro:'rumbo',color:'#FF7A2F',color2:'#FFB27F',tema:'oscuro'});</script>
 </body></html>
