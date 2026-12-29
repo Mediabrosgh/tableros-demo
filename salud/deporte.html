@@ -265,6 +265,7 @@ body:not(.tour) #fondoT,body:not(.tour) #marcaG,body:not(.tour) .tt{display:none
  </section>
 </div></div></div></div>
 
+<script src="../comun/camara.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], T0 = performance.now(), ahora = () => (performance.now() - T0) / 1000;
@@ -423,14 +424,14 @@ body:not(.tour) #fondoT,body:not(.tour) #marcaG,body:not(.tour) .tt{display:none
   function enfocar(x, y, z, ms = 1100, blur = 7) {
     if (z > 1 && innerHeight > innerWidth) z *= 1.55;
     const cx = innerWidth / 2, cy = innerHeight / 2, P2 = { x: B.x + x * B.s, y: B.y + y * B.s }, fin = `translate(${cx - z * P2.x}px, ${cy - z * P2.y}px) scale(${z})`;
-    $('#cam').animate([{ transform: $('#cam').style.transform || 'none', filter: 'blur(0px)' }, { filter: `blur(${blur}px)`, offset: .45 }, { transform: fin, filter: 'blur(0px)' }], { duration: ms, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
+    $('#cam').animate([{ transform: $('#cam').style.transform || 'none' }, { transform: fin }], { duration: ms, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }); Camara.desenfocar(blur, ms);
     $('#cam').style.transform = fin;
   }
   function tour() {
     document.body.classList.add('tour'); ajustar();
     const c = $('#cam'), t1 = $('#tt1'), t2 = $('#tt2'), at = (ms, f) => setTimeout(f, ms), sd = $$('#side span');
     enfocar(960, 540, 1, 10, 0);
-    c.animate([{ opacity: 0, filter: 'blur(24px)', transform: c.style.transform + ' translateY(60px) scale(.92)' }, { opacity: 1, filter: 'blur(0px)', transform: c.style.transform }], { duration: 1400, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    Camara.destapar(); c.animate([{ transform: c.style.transform + ' translateY(60px)' }, { transform: c.style.transform }], { duration: 1400, easing: 'cubic-bezier(.2,.8,.2,1)' });
     $('#marcaG').animate([{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: 1600, easing: 'cubic-bezier(.2,.8,.2,1)' });
     at(2600, () => { t1.style.opacity = 0; t2.style.opacity = 0; enfocar(880, 520, 1.45, 1300); });
     at(4600, () => $$('#capas span')[1].click());
@@ -447,7 +448,7 @@ body:not(.tour) #fondoT,body:not(.tour) #marcaG,body:not(.tour) .tt{display:none
     at(19100, () => { sd[1].classList.remove('vis'); sd[2].classList.add('vis'); });
     at(19700, () => { sd[2].classList.remove('vis'); $('#side').classList.remove('abierto'); enfocar(960, 540, 1, 1400, 4); t1.style.opacity = 1; t2.style.opacity = 1; });
   }
-  if (TOUR) tour();
+  if (TOUR) { document.body.classList.add('tour'); ajustar(); Camara.tapar('#05080E'); Camara.listo().then(tour); }
 })();
 </script>
 <script src="../comun/conexiones.js"></script><script src="../comun/atajos.js"></script>

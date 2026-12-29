@@ -360,6 +360,7 @@ body:not(.tour) #fondoT,body:not(.tour) #marcaG,body:not(.tour) .tt{display:none
  </section>
 </div></div></div></div>
 
+<script src="../comun/camara.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
@@ -656,14 +657,14 @@ body:not(.tour) #fondoT,body:not(.tour) #marcaG,body:not(.tour) .tt{display:none
     const cx = innerWidth / 2, cy = innerHeight / 2, P = { x: B.x + x * B.s, y: B.y + y * B.s };
     const fin = `translate(${cx - z * P.x}px, ${cy - z * P.y}px) scale(${z})`;
     const ini = $('#cam').style.transform || 'none';
-    $('#cam').animate([{ transform: ini, filter: 'blur(0px)' }, { filter: `blur(${blur}px)`, offset: .45 }, { transform: fin, filter: 'blur(0px)' }], { duration: ms, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' });
+    $('#cam').animate([{ transform: ini }, { transform: fin }], { duration: ms, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' }); Camara.desenfocar(blur, ms);
     $('#cam').style.transform = fin; camZ = z; camX = x; camY = y;
   }
   function tour() {
     document.body.classList.add('tour'); ajustar();
     const c = $('#cam'), M = $('#marcaG'), t1 = $('#tt1'), t2 = $('#tt2');
     enfocar(960, 540, 1, 10, 0);
-    c.animate([{ opacity: 0, filter: 'blur(24px)', transform: c.style.transform + ' translateY(60px) scale(.92)' }, { opacity: 1, filter: 'blur(0px)', transform: c.style.transform }], { duration: 1400, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    Camara.destapar(); c.animate([{ transform: c.style.transform + ' translateY(60px)' }, { transform: c.style.transform }], { duration: 1400, easing: 'cubic-bezier(.2,.8,.2,1)' });
     M.animate([{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: 1600, easing: 'cubic-bezier(.2,.8,.2,1)' });
     const at = (ms, f) => setTimeout(f, ms);
     at(2200, () => { t1.style.opacity = 0; t2.style.opacity = 0; enfocar(200, 420, 2.3, 1200); });
@@ -683,7 +684,7 @@ body:not(.tour) #fondoT,body:not(.tour) #marcaG,body:not(.tour) .tt{display:none
 
   if (!TOUR && !/nosim/.test(location.search)) setTimeout(() => { if (pant === 'hoy' && !E.cancel) cancelar(); }, 12000);
   ir('hoy');
-  if (TOUR) tour();
+  if (TOUR) { document.body.classList.add('tour'); ajustar(); Camara.tapar('#120C08'); Camara.listo().then(tour); }
 })();
 </script>
 <script src="../comun/atajos.js"></script>
