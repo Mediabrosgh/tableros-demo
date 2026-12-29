@@ -73,20 +73,31 @@ h2{font-size:21px;font-weight:800;letter-spacing:-.4px}
 .hero{display:flex;align-items:baseline;gap:16px;margin-top:10px}
 .hero b{font-size:100px;font-weight:900;letter-spacing:-6px;line-height:1}.hero b small{font-size:48px;letter-spacing:-2px;color:var(--mu)}
 .hero span{font-size:17px;color:var(--tx2);font-weight:700;line-height:1.35}
-.camas{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
-.cama{position:relative;height:160px;border-radius:22px;background:rgba(255,255,255,.5);box-shadow:inset 0 1px 0 #fff;overflow:hidden;transition:background .5s,box-shadow .5s}
-.cama img{position:absolute;left:4px;top:22px;width:calc(100% - 8px);height:96px;object-fit:cover;object-position:50% 50%;mix-blend-mode:multiply;transform:scale(1.18)}
-.cama{background:rgba(255,255,255,.8)!important}
-.cama.libre{background:rgba(255,250,244,.55)!important}
-.cama.nueva{background:rgba(232,246,236,.95)!important}
-.cama .n{position:absolute;z-index:2;left:10px;top:8px;font:500 11.5px Mono;color:var(--tx2);background:rgba(255,255,255,.85);padding:3px 8px;border-radius:8px}
-.cama .q{position:absolute;left:12px;right:12px;bottom:10px;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:13px;background:rgba(255,255,255,.82);box-shadow:0 4px 10px -4px rgba(40,30,15,.25);font-size:14px;font-weight:800}
-.cama .q .av{width:26px;height:26px;font-size:10px}
-.cama .q em{font-style:normal;margin-left:auto;font-size:11.5px;font-weight:800;color:var(--ter)}
-.cama.libre{background:rgba(255,255,255,.28)}
-.cama.libre img{opacity:.35;filter:grayscale(.6)}
-.cama.libre .q{background:rgba(217,118,79,.14);color:var(--ter);justify-content:center;box-shadow:none;border:1.5px dashed rgba(217,118,79,.6)}
-.cama.nueva{background:rgba(47,158,95,.16);box-shadow:inset 0 1px 0 #fff,0 0 0 2px rgba(47,158,95,.65),0 0 40px -6px rgba(47,158,95,.6)}
+.plano{position:relative;margin-top:14px;height:316px;border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 10px 30px -12px rgba(55,40,20,.35)}
+.plano>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.9)}
+.plano:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,250,240,.08),rgba(60,45,25,.06))}
+.cm{position:absolute;border-radius:16px;transition:background .6s,box-shadow .6s,backdrop-filter .6s,opacity .6s;opacity:0;transform:scale(.96)}
+.cm.in{opacity:1;transform:none;transition:opacity .5s,transform .6s cubic-bezier(.2,.9,.3,1.3),background .6s,box-shadow .6s}
+.cm .num{position:absolute;left:8px;top:-12px;font:500 11.5px Mono;color:var(--tx2);background:rgba(255,253,248,.95);padding:2px 8px;border-radius:7px;box-shadow:0 2px 6px -2px rgba(40,30,15,.3)}
+.cm .tg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:99px;background:rgba(255,253,248,.95);box-shadow:0 8px 20px -6px rgba(40,30,15,.45);font-size:15px;font-weight:800;white-space:nowrap;transition:transform .5s cubic-bezier(.2,.9,.3,1.3),opacity .4s}
+.cm .tg .av{width:28px;height:28px;font-size:11px}
+.cm .tg small{font-size:12px;font-weight:800;color:var(--mu)}
+.cm .tg em{font-style:normal;font-size:12px;font-weight:800;color:var(--ter)}
+.cm.ok{background:rgba(94,139,110,.14);box-shadow:0 0 0 3px rgba(94,139,110,.95),0 0 36px -4px rgba(94,139,110,.7)}
+.cm.ok .tg small{color:var(--sal)}
+.cm.libre{background:rgba(255,250,244,.45);backdrop-filter:grayscale(1) brightness(1.08);-webkit-backdrop-filter:grayscale(1) brightness(1.08);box-shadow:0 0 0 2.5px rgba(217,118,79,.9)}
+.cm.libre .tg{background:rgba(217,118,79,.95);color:#fff}
+.cm.nueva{background:rgba(47,158,95,.18);box-shadow:0 0 0 3.5px #2F9E5F,0 0 50px 0 rgba(47,158,95,.75);animation:late 1.4s ease-out 2}
+@keyframes late{0%{box-shadow:0 0 0 3.5px #2F9E5F,0 0 0 0 rgba(47,158,95,.8)}100%{box-shadow:0 0 0 3.5px #2F9E5F,0 0 0 28px rgba(47,158,95,0)}}
+.tg.sale{transform:translate(-50%,-160%) scale(.6)!important;opacity:0}
+.tg.pop{animation:pop .6s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#vuelo{position:absolute;left:0;top:0;z-index:20;pointer-events:none;padding:9px 14px;border-radius:16px 16px 16px 4px;background:#DCF8C6;font-size:14.5px;font-weight:700;color:var(--tx);box-shadow:0 12px 30px -8px rgba(40,30,15,.5);white-space:nowrap;opacity:0;display:flex;gap:8px;align-items:center}
+#vuelo img{width:20px;height:20px}
+@keyframes entra{from{opacity:0;transform:translateY(12px) scale(.97)}}
+.pant.on .anim{animation:entra .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--d,0s)}
+.pk i{transition:background .3s}
+.wam.nuevo{animation:entra .6s cubic-bezier(.2,.8,.2,1) backwards}
 .espera{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 16px}
 .espera .lst{display:flex;gap:8px}
 .espera .lst .av{width:38px;height:38px;font-size:13px}
@@ -196,7 +207,7 @@ tr.tot td{font-weight:900;font-size:17px}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" id="filtros"></svg>
 <div id="wrap"><div id="lienzo">
- <div id="fondo"><img src="img/fondo-estudio.jpg" alt=""><div class="luz"></div></div>
+ <div id="fondo"><img src="img/fondo-calmo.jpg" alt=""><div class="luz"></div></div>
 
  <header class="zona" id="z-barra">
   <div class="logo"><i></i><b>raíz</b></div>
@@ -210,9 +221,9 @@ tr.tot td{font-weight:900;font-size:17px}
  <!-- ============ HOY ============ -->
  <section class="pant on" id="pt-hoy">
   <div class="zona" id="h-clase">
-   <div class="cab"><span class="rot">Próxima clase · 18:00 · Reformer intermedio</span><div class="der"><span class="chip">Prof. Carla</span><span class="chip c-sal" id="h-est"><span class="d"></span>en 40 min</span></div></div>
+   <div class="cab"><span class="rot">Próxima clase · 18:00 · Reformer intermedio</span><div class="der"><span class="chip">Prof. Carla</span><span class="chip c-sal" id="h-est"><span class="d"></span><span id="h-cd">empieza en 40:00</span></span></div></div>
    <div class="hero"><b id="h-n">6<small>/6</small></b><span id="h-txt">camas ocupadas.<br>La clase está llena.</span></div>
-   <div class="camas" id="camas"></div>
+   <div class="plano" id="plano"><img src="img/planta6.jpg" alt=""><div id="camas"></div></div><div id="vuelo"></div>
    <div class="card espera" id="espera"><span class="rot" style="white-space:nowrap">Lista de espera</span><div class="lst" id="lst"></div><p id="esp-t">3 alumnas esperan un lugar en esta clase.</p><span class="btn" id="sim-can" style="margin-left:auto">Simular cancelación</span></div>
   </div>
 
@@ -343,28 +354,65 @@ tr.tot td{font-weight:900;font-size:17px}
   // ---------- navegación ----------
   let pant = 'hoy';
   function ir(p) { pant = p; $$('#nav span').forEach((s) => s.classList.toggle('on', s.dataset.p === p)); $$('.pant').forEach((s) => s.classList.toggle('on', s.id === 'pt-' + p));
-    if (p === 'hoy') pintarHoy(); if (p === 'clases') pintarClases(); if (p === 'alumnas') ficha(asel); if (p === 'caja') pintarCaja(); }
+    if (p === 'hoy') pintarHoy(); if (p === 'clases') pintarClases(); if (p === 'alumnas') ficha(asel); if (p === 'caja') pintarCaja();
+    $$('#pt-' + p + ' .card, #pt-' + p + ' .blq').forEach((c, i) => { c.classList.remove('anim'); void c.offsetWidth; c.style.setProperty('--d', Math.min(i * 0.035, 0.7) + 's'); c.classList.add('anim'); });
+    contar(p); }
+  const CNT = { hoy: '#h-sem .kp b', clases: '', alumnas: '.big', caja: '#k-kp b, #liq tr.tot td:last-child' };
+  function contar(p) {
+    if (!CNT[p]) return;
+    $$('#pt-' + p + ' ' + CNT[p].split(', ').join(', #pt-' + p + ' ')).forEach((el) => {
+      const n0 = el.childNodes[0]; if (!n0 || n0.nodeType !== 3) return; const txt = n0.textContent, m = txt.match(/[\d.]+/); if (!m) return;
+      const fin = +m[0].replace(/\./g, ''), pre = txt.slice(0, m.index), suf = txt.slice(m.index + m[0].length), t0 = performance.now(), D = 1100;
+      const paso = (t) => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3); n0.textContent = pre + Math.round(fin * e).toLocaleString('es-AR') + suf; if (k < 1) requestAnimationFrame(paso); };
+      requestAnimationFrame(paso);
+    });
+  }
   $$('#nav span').forEach((s) => s.addEventListener('click', () => ir(s.dataset.p)));
   document.addEventListener('click', (e) => { const a = e.target.closest('[data-ir]'); if (a) ir(a.dataset.ir); const b = e.target.closest('[data-alu]'); if (b) { ir('alumnas'); ficha(b.dataset.alu); } });
 
   // ---------- HOY ----------
   const CAMAS = [['vg', 'VG', 'Valeria'], ['lm', 'LM', 'Laura'], ['cb', 'CB', 'Clara', 'rodilla'], ['np', 'NP', 'Natalia'], ['jm', 'JM', 'Julieta', 'lumbar'], ['mf', 'MF', 'Micaela']];
   const ESP = [['ra', 'RA', 'Romina'], ['ag', 'AG', 'Agustina'], ['lr', 'LR', 'Lorena']];
-  function pintarCamas(anim) {
-    const est = E.cancel ? 'rescatada' : 'llena';
+  const POS = [[45, 92, 450, 128], [522, 92, 455, 132], [1070, 92, 455, 132], [40, 322, 455, 112], [522, 322, 460, 112], [1065, 322, 462, 112]];
+  const LLEGA = [0, 2, 1, 4, 5]; let llegaron = new Set(), camasIn = false;
+  function pintarCamas() {
+    const pw = $('#plano').offsetWidth || 844, W = pw / 1536, H = $('#plano').offsetHeight / 576;
     $('#camas').innerHTML = CAMAS.map((c, i) => {
-      let q = `${av(c[0], c[1], 26)}${c[2]}${c[3] ? `<em>${c[3]}</em>` : ''}`, cls = '';
-      if (E.cancel && i === 3) { if (E.cancel === 'libre') { cls = 'libre'; q = 'Libre · avisando…'; } else { cls = 'nueva'; q = `${av('ra', 'RA', 26)}Romina<em style="color:var(--ok)">de la lista</em>`; } }
-      return `<div class="cama ${cls}"><span class="n">CAMA ${i + 1}</span><img src="img/reformer.jpg" alt=""><div class="q">${q}</div></div>`;
+      let [k, n, nom, les] = c, cls = llegaron.has(i) ? 'ok' : '', st = llegaron.has(i) ? '✓ llegó' : 'reservó';
+      if (i === 3 && E.cancel === 'libre') { cls = 'libre'; }
+      if (i === 3 && E.cancel === 'ok') { [k, n, nom, les] = ['ra', 'RA', 'Romina']; cls = 'nueva'; st = 'de la lista'; }
+      const tg = cls === 'libre' ? `<div class="tg">Libre · avisando a la lista…</div>` : `<div class="tg">${av(k, n, 28)}<span>${nom}</span>${les ? `<em>${les}</em>` : ''}<small>${st}</small></div>`;
+      const [x, y, w, h] = POS[i];
+      return `<div class="cm ${cls} ${camasIn ? 'in' : ''}" data-i="${i}" style="left:${x * W}px;top:${y * H}px;width:${w * W}px;height:${h * H}px"><span class="num">CAMA ${i + 1}</span>${tg}</div>`;
     }).join('');
     const libre = E.cancel === 'libre';
     $('#h-n').innerHTML = (libre ? 5 : 6) + '<small>/6</small>';
-    $('#h-txt').innerHTML = libre ? 'Natalia canceló a tiempo.<br>Le aviso a la lista de espera…' : E.cancel ? 'La cama no quedó vacía.<br>Romina tomó el lugar de Natalia.' : 'camas ocupadas.<br>La clase está llena.';
+    $('#h-txt').innerHTML = libre ? 'Natalia canceló a tiempo.<br>Le aviso a la lista de espera…' : E.cancel ? 'La cama no quedó vacía.<br>Romina tomó el lugar de Natalia.' : `camas reservadas.<br>Ya llegaron <span id="h-lleg" style="color:var(--sal);font-weight:900">${llegaron.size}</span> de 6.`;
     const lst = E.cancel && E.cancel !== 'libre' ? ESP.slice(1) : ESP;
     $('#lst').innerHTML = lst.map((x) => av(x[0], x[1], 38)).join('');
     $('#esp-t').innerHTML = E.cancel && E.cancel !== 'libre' ? `<b>${lst.length} alumnas</b> siguen esperando. Romina confirmó en <b>2 minutos</b> por WhatsApp.` : `<b>3 alumnas</b> esperan un lugar. Si alguien cancela, la primera recibe el aviso.`;
     $('#sim-can').style.display = E.cancel ? 'none' : '';
     $('#k-res').textContent = E.cancel && E.cancel !== 'libre' ? 10 : 9;
+  }
+  function entrarCamas() {
+    camasIn = false; llegaron = new Set(); pintarCamas();
+    $$('.cm').forEach((c, i) => setTimeout(() => c.classList.add('in'), 250 + i * 140));
+    setTimeout(() => { camasIn = true; }, 250 + 6 * 140);
+    LLEGA.forEach((b, j) => setTimeout(() => { if (pant !== 'hoy' || E.cancel === 'libre') return; llegaron.add(b); const el = $(`.cm[data-i="${b}"]`); if (!el) return; el.classList.add('ok'); el.querySelector('small').textContent = '✓ llegó'; const t = el.querySelector('.tg'); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); const hl = $('#h-lleg'); if (hl) hl.textContent = llegaron.size; }, 1600 + j * 1500));
+  }
+  function vuelo(html, de, a, ms) {
+    const v = $('#vuelo'), P = $('#h-clase').getBoundingClientRect(), sc = P.width / 900;
+    const r1 = de.getBoundingClientRect(), r2 = a.getBoundingClientRect();
+    const x1 = (r1.left - P.left) / sc, y1 = (r1.top - P.top) / sc - 30, x2 = (r2.left + r2.width / 2 - P.left) / sc - 110, y2 = (r2.top + r2.height / 2 - P.top) / sc - 20;
+    v.innerHTML = html; v.animate([{ opacity: 0, transform: `translate(${x1}px,${y1 + 20}px) scale(.6)` }, { opacity: 1, transform: `translate(${x1}px,${y1}px) scale(1)`, offset: .2 }, { opacity: 1, transform: `translate(${x2}px,${y2}px) scale(1)`, offset: .85 }, { opacity: 0, transform: `translate(${x2}px,${y2}px) scale(.4)` }], { duration: ms, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+  }
+  function cancelar() {
+    if (E.cancel) return; if (pant !== 'hoy') { ir('hoy'); return setTimeout(cancelar, 1500); }
+    const t = $('.cm[data-i="3"] .tg'); if (t) t.classList.add('sale');
+    setTimeout(() => { E.cancel = 'libre'; pintarCamas(); }, 500);
+    setTimeout(() => { const ro = $$('#lst .av')[0]; ro.style.boxShadow = '0 0 0 3px #2F9E5F'; vuelo('<img src="img/whatsapp.svg" alt="">"Se liberó la cama 4 hoy a las 18. ¿La querés?"', ro, $('.cm[data-i="3"]'), 1900); }, 1300);
+    setTimeout(() => { vuelo('<img src="img/whatsapp.svg" alt="">Romina: "¡Sí! 🙌"', $('.cm[data-i="3"]'), $('.cm[data-i="3"]'), 1100); }, 3300);
+    setTimeout(() => { E.cancel = 'ok'; guardar(); pintarCamas(); const tg = $('.cm[data-i="3"] .tg'); tg.classList.add('pop'); pintarWa(); const w = $$('#wa .wam'); w[w.length - 1].classList.add('nuevo'); }, 4300);
   }
   const DIA = [['08:00', 'Reformer inicial', 'Carla', 6, 6, 'pasada'], ['09:00', 'Reformer intermedio', 'Carla', 5, 6, 'pasada'], ['10:00', 'Mat', 'Martina', 7, 10, 'pasada'], ['12:30', 'Reformer suave', 'Lucía', 3, 6, 'pasada'], ['17:00', 'Reformer intermedio', 'Lucía', 6, 6, ''], ['18:00', 'Reformer intermedio', 'Carla', 6, 6, 'ahora'], ['19:00', 'Reformer avanzado', 'Martina', 4, 6, '']];
   function pintarDia() {
@@ -377,12 +425,7 @@ tr.tot td{font-weight:900;font-size:17px}
     const L = WA0.concat(E.cancel && E.cancel !== 'libre' ? [['A <b>Romina</b>: "Se liberó una cama hoy 18 h. ¿La querés?" · <b>"¡Sí!"</b>', 'lista de espera · 17:22']] : []).concat(extra || []);
     $('#wa').innerHTML = L.map(([a, b]) => `<div class="wam ver"><img src="img/whatsapp.svg" alt=""><div><p>${a}</p><small>${b}</small></div></div>`).join('');
   }
-  function pintarHoy() { pintarCamas(); pintarDia(); pintarWa(); $('#al-inst').style.display = E.reemp ? 'none' : ''; }
-  function cancelar() {
-    if (E.cancel) return; ir('hoy'); E.cancel = 'libre'; pintarCamas();
-    setTimeout(() => { $$('#lst .av')[0].style.boxShadow = '0 0 0 3px #2F9E5F'; }, 600);
-    setTimeout(() => { E.cancel = 'ok'; guardar(); pintarCamas(); pintarWa(); const w = $$('#wa .wam'); const u = w[w.length - 1]; u.classList.remove('ver'); requestAnimationFrame(() => u.classList.add('ver')); }, 2600);
-  }
+  function pintarHoy() { entrarCamas(); pintarDia(); pintarWa(); $('#al-inst').style.display = E.reemp ? 'none' : ''; }
   $('#sim-can').addEventListener('click', cancelar);
   $('#btn-reemp').addEventListener('click', (e) => { e.target.textContent = 'Avisando…'; setTimeout(() => { E.reemp = true; guardar(); pintarWa([['A <b>Martina</b>: "¿Podés dar el jueves 10 h?" · <b>"Dale, la tomo"</b>', 'reemplazo · se suma a su liquidación']]); $('#al-inst').style.display = 'none'; }, 1200); });
   $('#al-packs').addEventListener('click', (e) => { e.target.textContent = '✓ Enviado'; e.target.classList.remove('wa'); e.target.classList.add('ok'); });
@@ -506,7 +549,12 @@ tr.tot td{font-weight:900;font-size:17px}
   $('#preg').addEventListener('click', () => { if (!$('#resp').classList.contains('ver')) demo.preguntar(); else demo.cerrar(); });
   const ajustar = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#lienzo').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`; };
   addEventListener('resize', ajustar); ajustar();
-  pintarHoy(); vidrio();
+  const POOL = [['<b>Agustina</b> reservó el jueves 18 h', 'reserva online · 17:24'], ['<b>Laura</b> pasó su clase al viernes 9 h', 'autogestión · sin llamar al estudio · 17:25'], ['<b>Lorena</b> renovó el pack de 8 clases', 'débito Mercado Pago ✓ · 17:27'], ['Recordatorio enviado a las 4 alumnas de las 19 h', 'automático · 17:30']];
+  let pi = 0;
+  setInterval(() => { if (pant !== 'hoy' || pi >= POOL.length) return; const [a, b] = POOL[pi++]; const d = document.createElement('div'); d.className = 'wam ver nuevo'; d.innerHTML = `<img src="img/whatsapp.svg" alt=""><div><p>${a}</p><small>${b}</small></div>`; $('#wa').appendChild(d); const w = $$('#wa .wam'); if (w.length > 3) { const o = w[0]; o.animate([{ opacity: 1, height: o.offsetHeight + 'px' }, { opacity: 0, height: '0px', marginTop: '0px' }], { duration: 450, fill: 'forwards' }).onfinish = () => o.remove(); } }, 5200);
+  setInterval(() => { const r = Math.max(0, 2400 - Math.floor(ahora())); const c = $('#h-cd'); if (c) c.textContent = 'empieza en ' + String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0'); }, 1000);
+  if (!/nosim/.test(location.search)) setTimeout(() => { if (pant === 'hoy' && !E.cancel) cancelar(); }, 12000);
+  ir('hoy'); vidrio();
 })();
 </script>
 <script src="../comun/atajos.js"></script>
