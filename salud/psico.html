@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sesión · Consultorio de psicología (demo)</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-800-normal.woff2);font-weight:800}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-900-normal.woff2);font-weight:900}
+@font-face{font-family:Serif;src:url(fonts/instrument-serif-italic.woff2);font-style:italic}
+@font-face{font-family:Mono;src:url(fonts/jbmono-500.woff2)}
+:root{--am:#F5B66B;--am2:#FFDDB0;--vi:#B79CFF;--vi2:#DCCFFF;--ok:#5EE6A0;--bad:#FF8A80;--warn:#FFC857;
+  --tx:#F6F1EC;--tx2:#CFC6CF;--mu:#9A90A0;--line:rgba(255,255,255,.15);
+  --panel:linear-gradient(160deg,rgba(255,236,220,.13),rgba(255,236,220,.04) 45%,rgba(14,8,18,.34));--s1:rgba(255,255,255,.06);--s2:rgba(255,255,255,.11);
+  --sh:inset 0 1.5px 0 rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.04),inset 0 -30px 50px -40px rgba(255,255,255,.14),0 34px 70px -30px rgba(0,0,0,.75);--blur:blur(28px) saturate(120%) brightness(.68)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased;background:#0C0810}
+#wrap{position:fixed;inset:0;overflow:hidden;background:#0C0810}
+#lienzo{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#fondo{position:absolute;inset:0}
+#fondo img{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:saturate(1.05) brightness(.85)}
+#fondo .tono{position:absolute;inset:0;background:linear-gradient(rgba(12,8,16,.2),rgba(12,8,16,.45))}
+#gotas{position:absolute;inset:0;pointer-events:none}
+.zona{position:absolute;border-radius:26px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--sh);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
+.mono{font-family:Mono}
+.rot{font:500 13px Mono;letter-spacing:1.5px;text-transform:uppercase;color:var(--mu)}
+h2{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.cab{display:flex;align-items:center;gap:8px}.cab .der{margin-left:auto;display:flex;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:99px;background:var(--s2);font-size:13.5px;font-weight:700;color:var(--tx2);white-space:nowrap;border:1px solid var(--line)}
+.chip .d{width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-ok{color:var(--ok)}.c-bad{color:var(--bad)}.c-warn{color:var(--warn)}.c-vi{color:var(--vi)}.c-am{color:var(--am)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:13px;font:800 14px Inter;cursor:pointer;border:1px solid var(--line);background:var(--s2);color:var(--tx);white-space:nowrap;transition:transform .15s,background .3s}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(120deg,var(--am),#FF9F7A);color:#2A1408;border-color:transparent}
+.btn.vi{background:linear-gradient(120deg,var(--vi),#8EA6FF);color:#160C2A;border-color:transparent}
+.btn.ok{background:rgba(94,230,160,.16);color:var(--ok);border-color:rgba(94,230,160,.4)}
+.btn.wa{background:#25D366;color:#06200F;border-color:transparent}
+.demo{font:500 11px Mono;letter-spacing:1.4px;background:var(--am);color:#2A1408;padding:0 11px;height:30px;border-radius:9px;display:flex;align-items:center}
+.cursor{display:inline-block;width:2px;height:16px;background:currentColor;vertical-align:-3px;margin-left:1px}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:900;color:#1A0F14;flex:none}
+
+/* barra */
+#z-barra{z-index:50;left:24px;top:22px;width:1872px;height:70px;border-radius:22px;display:flex;align-items:center;gap:14px;padding:0 12px 0 16px}
+.logo{display:flex;align-items:center;gap:10px}.logo b{font:italic 34px Serif;letter-spacing:-.5px}
+.logo i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE6C7,var(--am) 45%,#9C6BFF);box-shadow:0 0 18px rgba(245,182,107,.5)}
+.est{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-radius:14px;background:var(--s1);border:1px solid var(--line);margin-left:6px;white-space:nowrap}
+.est b{display:block;font-size:13.5px;font-weight:800;line-height:1.1}.est span{font-size:11.5px;color:var(--mu);font-weight:600}
+.nav{display:flex;gap:4px;margin-left:12px}
+.nav span{height:42px;padding:0 16px;border-radius:12px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:var(--tx2);white-space:nowrap;cursor:pointer;transition:background .35s,color .35s}
+.nav span.on{background:var(--am);color:#2A1408}
+.nav span em{font-style:normal;font-size:11.5px;font-weight:900;background:var(--bad);color:#2A0A08;border-radius:99px;padding:1px 7px}
+.preg{margin-left:auto;width:400px;height:44px;border-radius:14px;background:rgba(0,0,0,.32);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 6px 0 14px;font-size:13.5px;color:var(--mu);font-weight:600;position:relative;cursor:pointer}
+.preg .ia{margin-left:auto;height:32px;padding:0 12px;border-radius:10px;background:linear-gradient(120deg,var(--vi),#8EA6FF);color:#160C2A;font:900 12px Inter;display:flex;align-items:center;white-space:nowrap}
+.preg .txt{white-space:nowrap;overflow:hidden;color:var(--tx)}
+#resp{position:absolute;right:0;top:54px;width:480px;border-radius:20px;padding:16px 18px;background:rgba(18,12,24,.95);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(183,156,255,.45);box-shadow:0 24px 60px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.8);font-size:14.5px;line-height:1.5;font-weight:600;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1);z-index:60;pointer-events:none;color:var(--tx)}
+#resp.ver{opacity:1;transform:none}#resp .q{font-size:12px;color:var(--vi);margin-bottom:8px;font-weight:800}#resp b{color:var(--am2)}
+
+/* pantallas */
+.pant{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s}
+.pant.on{opacity:1;pointer-events:auto}
+.pant .zona{transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .5s,filter .5s}
+.pant:not(.on) .zona{transform:translateY(18px) scale(.985);filter:blur(6px)}
+
+/* HOY */
+#h-prox{left:24px;top:110px;width:760px;height:560px;padding:26px;overflow:hidden}
+#h-prox .taza{position:absolute;right:-30px;bottom:-40px;width:300px;opacity:.95;filter:drop-shadow(0 20px 30px rgba(0,0,0,.6))}
+.prox-h{display:flex;align-items:center;gap:16px;margin-top:18px}
+.prox-h .av{width:72px;height:72px;font-size:24px;background:linear-gradient(135deg,var(--vi2),var(--vi))}
+.prox-h b{display:block;font-size:30px;font-weight:900;letter-spacing:-1px}.prox-h span{font-size:15px;color:var(--tx2);font-weight:600}
+.hora{font-size:84px;font-weight:900;letter-spacing:-4px;line-height:1;margin-top:20px}
+.hora em{font:italic 34px Serif;letter-spacing:0;color:var(--am2);margin-left:10px}
+.resu{margin-top:18px;width:480px;padding:16px 18px;border-radius:18px;background:rgba(183,156,255,.09);border:1px solid rgba(183,156,255,.3)}
+.resu .t{font:800 13px Inter;color:var(--vi);display:flex;gap:8px;align-items:center}
+.resu li{list-style:none;font-size:15px;line-height:1.45;color:var(--tx2);font-weight:600;margin-top:8px;padding-left:16px;position:relative}
+.resu li:before{content:'';position:absolute;left:0;top:9px;width:6px;height:6px;border-radius:50%;background:var(--vi)}
+.resu li b{color:var(--tx)}
+.acc{display:flex;gap:10px;margin-top:18px}
+#h-sem{left:24px;top:686px;width:760px;height:370px;padding:24px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.kp div{border-radius:16px;background:var(--s1);border:1px solid var(--line);padding:14px}
+.kp small{display:block;font-size:15px;font-weight:700;color:var(--mu)}.kp b{display:block;font-size:34px;font-weight:900;letter-spacing:-1.2px;margin-top:4px}.kp span{font-size:13px;font-weight:700}
+#h-barras{display:flex;gap:14px;align-items:flex-end;height:150px;margin-top:14px;border-bottom:1px solid rgba(255,255,255,.12)}
+#h-barras div{flex:1;text-align:center}
+#h-barras i{display:block;border-radius:10px;background:linear-gradient(180deg,var(--am),rgba(245,182,107,.15));margin:0 auto;width:34%;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+#h-barras small{display:block;font:500 13px Mono;color:var(--mu);margin-top:8px}
+#h-dia{left:800px;top:110px;width:560px;height:946px;padding:24px}
+.ses{display:flex;gap:14px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--s1);border:1px solid var(--line);margin-top:10px;cursor:pointer;transition:background .3s,border-color .3s}
+.ses .hh{font:500 15px Mono;color:var(--tx2);width:54px}
+.ses .av{width:42px;height:42px;font-size:14px}
+.ses b{display:block;font-size:16.5px;font-weight:800}.ses span{font-size:14.5px;color:var(--mu);font-weight:600}
+.ses .es{margin-left:auto}
+.ses.prox{background:rgba(245,182,107,.12);border-color:rgba(245,182,107,.55)}
+.ses.hecha{opacity:.55}
+.ses.tarde{border-color:rgba(255,138,128,.5);background:rgba(255,138,128,.08)}
+.hueco{position:relative;height:140px;margin-top:10px;border-radius:18px;border:1px dashed rgba(183,156,255,.35);display:flex;align-items:center;gap:18px;padding:0 20px;overflow:hidden}
+.hueco img{width:150px;height:150px;margin-left:-14px;mix-blend-mode:lighten;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent)}
+.hueco b{display:block;font-size:17px;font-weight:800}.hueco span{font-size:14px;color:var(--tx2);font-weight:600}
+#h-mes{left:1376px;top:110px;width:520px;height:282px;padding:24px}
+.mes{display:flex;gap:22px;align-items:center;margin-top:6px}
+.mes .r{position:relative;width:150px;height:150px}
+.mes .r b{position:absolute;inset:0;display:grid;place-items:center;font-size:25px;font-weight:900;letter-spacing:-1px}
+.mes dl{flex:1}.mes dt{font-size:13px;color:var(--mu);font-weight:700;margin-top:10px}.mes dd{font-size:22px;font-weight:900;letter-spacing:-.6px}
+#h-alertas{left:1376px;top:408px;width:520px;height:384px;padding:22px 24px}
+.al{display:flex;gap:12px;align-items:center;padding:9px 12px;border-radius:15px;background:var(--s1);border:1px solid var(--line);margin-top:9px}
+.al i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:16px;flex:none}
+.al b{display:block;font-size:15px;font-weight:800}.al span{font-size:14px;color:var(--mu);font-weight:600}
+.al .btn{margin-left:auto;height:36px;font-size:14px;padding:0 12px}
+#h-wa{left:1376px;top:808px;width:520px;height:248px;padding:22px 24px;overflow:hidden}
+.wam{display:flex;gap:10px;align-items:flex-start;margin-top:10px;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+.wam.ver{opacity:1;transform:none}
+.wam img{width:26px;height:26px;margin-top:2px}
+.wam p{font-size:14px;line-height:1.4;font-weight:600;color:var(--tx2);background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.25);border-radius:4px 14px 14px 14px;padding:8px 12px}
+.wam p b{color:var(--tx)}.wam small{display:block;font:500 13px Mono;color:var(--mu);margin-top:3px}
+
+/* AGENDA */
+#a-cal{left:24px;top:110px;width:1360px;height:946px;padding:24px}
+#grid{position:absolute;left:24px;right:24px;top:80px;bottom:24px}
+.col-h{position:absolute;top:0;height:40px;font-size:14px;font-weight:800;color:var(--tx2);text-align:center}
+.col-h small{display:block;font:500 12px Mono;color:var(--mu)}
+.col-h.hoy{color:var(--am)}
+.fila{position:absolute;left:0;right:0;border-top:1px solid rgba(255,255,255,.06)}
+.fila small{position:absolute;left:0;top:-9px;font:500 12px Mono;color:var(--mu)}
+.blq{position:absolute;border-radius:12px;padding:7px 10px;font-size:13px;font-weight:700;overflow:hidden;cursor:pointer;border:1px solid transparent;transition:transform .3s}
+.blq b{display:block;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blq span{font-size:12px;font-weight:600;opacity:.85}
+.blq.pre{background:rgba(245,182,107,.2);border-color:rgba(245,182,107,.45);color:var(--am2)}
+.blq.onl{background:rgba(183,156,255,.2);border-color:rgba(183,156,255,.45);color:var(--vi2)}
+.blq.nue{background:linear-gradient(120deg,rgba(94,230,160,.38),rgba(94,230,160,.16));border-color:var(--ok);color:#D8FFE9;box-shadow:0 0 40px -4px var(--ok)}.blq.nue b:after{content:'NUEVA';font:800 10.5px Inter;letter-spacing:1px;background:var(--ok);color:#06200F;border-radius:6px;padding:2px 6px;margin-left:8px;vertical-align:2px}
+.blq.can{background:rgba(255,138,128,.12);border:1px dashed rgba(255,138,128,.6);color:#FFC9C3}
+#ahora{position:absolute;height:2px;background:var(--bad);box-shadow:0 0 10px var(--bad)}
+#ahora:before{content:'';position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
+#a-res{left:1400px;top:110px;width:496px;height:470px;padding:24px}
+.link{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);font:500 15px Mono;color:var(--am2)}
+.link .btn{margin-left:auto;height:32px;font-size:12.5px}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.slots span{height:42px;border-radius:12px;display:grid;place-items:center;font:500 14px Mono;background:var(--s1);border:1px solid var(--line);color:var(--tx2);transition:all .3s}
+.slots span.sel{background:var(--ok);color:#06200F;border-color:transparent;font-weight:800}
+.slots span.x{opacity:.3;text-decoration:line-through}
+#a-pol{left:1400px;top:596px;width:496px;height:236px;padding:24px}
+#a-pol p{font-size:15px;line-height:1.5;color:var(--tx2);font-weight:600;margin-top:12px}#a-pol p b{color:var(--tx)}
+#a-gc{left:1400px;top:848px;width:496px;height:208px;padding:24px}
+.sync{display:flex;align-items:center;gap:14px;margin-top:16px}
+.sync img{width:46px;height:46px}
+.sync b{display:block;font-size:16px;font-weight:800}.sync span{font-size:13.5px;color:var(--mu);font-weight:600}
+
+/* PACIENTES */
+#p-lista{left:24px;top:110px;width:430px;height:946px;padding:22px}
+.busca{height:44px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;margin-top:14px;color:var(--mu);font-size:14px;font-weight:600}
+.pac{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:16px;margin-top:6px;cursor:pointer;border:1px solid transparent;transition:background .3s,border-color .3s}
+.pac:hover{background:var(--s1)}
+.pac.sel{background:rgba(183,156,255,.14);border-color:rgba(183,156,255,.5)}
+.pac .av{width:44px;height:44px;font-size:14px}
+.pac b{display:block;font-size:16px;font-weight:800}.pac span{font-size:14px;color:var(--mu);font-weight:600}
+.pac .der{margin-left:auto;text-align:right}
+#p-ficha{left:470px;top:110px;width:1426px;height:946px;padding:26px;overflow:hidden}
+#p-ficha .cuad{position:absolute;right:-40px;top:-30px;width:330px;opacity:.9;transform:rotate(-8deg);filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.f-h{display:flex;gap:18px;align-items:center}
+.f-h .av{width:84px;height:84px;font-size:28px}
+.f-h b{display:block;font-size:34px;font-weight:900;letter-spacing:-1.2px}.f-h span{font-size:15px;color:var(--tx2);font-weight:600}
+.tabs{display:flex;gap:6px;margin-top:22px;padding:5px;border-radius:15px;background:rgba(0,0,0,.28);border:1px solid var(--line);width:max-content}
+.tabs span{height:40px;padding:0 18px;border-radius:11px;display:flex;align-items:center;font-size:14.5px;font-weight:800;color:var(--tx2);cursor:pointer;transition:all .3s}
+.tabs span.on{background:var(--vi);color:#160C2A}
+.tab{position:absolute;left:26px;right:26px;top:220px;bottom:26px;opacity:0;pointer-events:none;transition:opacity .4s}
+.tab.on{opacity:1;pointer-events:auto}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.caja{border-radius:18px;background:var(--s1);border:1px solid var(--line);padding:18px}
+.caja h3{font:500 13px Mono;letter-spacing:1.4px;text-transform:uppercase;color:var(--mu);margin-bottom:10px}
+.caja p,.caja li{font-size:15px;line-height:1.5;color:var(--tx2);font-weight:600}.caja b{color:var(--tx)}
+.caja li{list-style:none;display:flex;gap:8px;align-items:center;margin-top:5px}
+.dato{display:flex;justify-content:space-between;font-size:14.5px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-weight:600;color:var(--tx2)}.dato b{color:var(--tx);font-weight:800}
+.nota{border-radius:16px;background:var(--s1);border:1px solid var(--line);padding:14px 16px;margin-top:10px}
+.nota .nh{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--mu);font-weight:700}
+.nota p{font-size:15px;line-height:1.5;color:var(--tx2);font-weight:600;margin-top:8px}.nota p b{color:var(--tx)}
+.nota.bor{border-color:rgba(183,156,255,.6);background:rgba(183,156,255,.1)}
+#onda{display:flex;gap:4px;align-items:center;height:46px}
+#onda i{width:5px;border-radius:3px;background:var(--vi);height:8px}
+
+/* COBROS */
+#c-kp{left:24px;top:110px;width:1872px;height:156px;align-items:center;padding:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+#c-kp div small{display:block;font-size:14px;font-weight:700;color:var(--mu)}#c-kp div b{display:block;font-size:44px;opacity:.88;font-weight:900;letter-spacing:-2px;margin-top:6px}#c-kp div span{font-size:14px;font-weight:700}
+#c-pend{left:24px;top:282px;width:920px;height:774px;padding:24px}
+#c-rei{left:960px;top:282px;width:936px;height:774px;padding:24px}
+.fil{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-top:10px;transition:all .4s}
+.fil .av{width:42px;height:42px;font-size:14px}
+.fil b{display:block;font-size:15.5px;font-weight:800}.fil span{font-size:13px;color:var(--mu);font-weight:600}
+.fil .m{margin-left:auto;font-size:20px;font-weight:900;letter-spacing:-.5px;text-align:right;min-width:110px}
+.fil.pagado .m{color:var(--ok)}.fil.pagado{border-color:rgba(94,230,160,.5);background:rgba(94,230,160,.08)}
+.est-r{display:flex;gap:4px;margin-top:6px}
+.est-r i{height:6px;width:46px;border-radius:3px;background:var(--s2)}.est-r i.on{background:var(--vi)}
+</style></head><body>
+<div id="wrap"><div id="lienzo">
+ <div id="fondo"><img src="img-psico/fondo-lluvia.jpg" alt=""><div class="tono"></div><canvas id="gotas" width="1920" height="1080"></canvas></div>
+
+ <header class="zona" id="z-barra">
+  <div class="logo"><i></i><b>sesión</b></div>
+  <div class="est"><div><b>Lic. Julieta Paz</b><span>Psicología clínica · 26 pacientes activos</span></div></div>
+  <nav class="nav" id="nav"><span data-p="hoy" class="on">Hoy</span><span data-p="agenda">Agenda</span><span data-p="pacientes">Pacientes</span><span data-p="cobros">Cobros <em id="nav-deuda">3</em></span></nav>
+  <div class="preg" id="preg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="txt" id="preg-t">Preguntale a tu asistente…</span><span class="ia">✦ IA</span>
+   <div id="resp"><div class="q">✦ Respuesta</div><div id="resp-t"></div></div></div>
+  <span class="demo">DEMO</span><div class="av" style="width:44px;height:44px;font-size:13px;background:linear-gradient(135deg,#FFDDB0,#F5B66B)">JP</div>
+ </header>
+
+ <!-- ============ HOY ============ -->
+ <section class="pant on" id="pt-hoy">
+  <div class="zona" id="h-prox">
+   <div class="cab"><span class="rot">Próxima sesión · en 18 min</span><div class="der"><span class="chip c-vi"><span class="d"></span>Online · Meet</span><span class="chip c-ok"><span class="d"></span>Confirmó por WhatsApp</span></div></div>
+   <div class="hora">15:00<em>martes 29</em></div>
+   <div class="prox-h"><div class="av">ML</div><div><b>Mariana López</b><span>29 años · ansiedad · sesión 12 · prepaga</span></div></div>
+   <div class="resu"><div class="t">✦ Lo que tenés que saber antes de entrar</div>
+    <ul><li>La semana pasada trabajaron <b>la entrevista laboral</b>: la tuvo el jueves.</li>
+    <li>El cuestionario de ansiedad bajó de <b>14 a 9</b> en 6 semanas.</li>
+    <li>Pidió hablar de <b>la relación con su hermana</b>.</li></ul></div>
+   <div class="acc"><span class="btn vi">▶ Entrar a Meet</span><span class="btn" id="abrir-ficha">Abrir ficha</span></div>
+   <img class="taza" src="img-psico/taza.png" alt="">
+  </div>
+
+  <div class="zona" id="h-sem">
+   <div class="cab"><h2>Esta semana</h2><div class="der"><span class="rot">28/12 – 01/01</span></div></div>
+   <div class="kp">
+    <div><small>Sesiones</small><b id="k-ses">23</b><span class="c-ok">de 25</span></div>
+    <div><small>Asistencia</small><b id="k-asi">92%</b><span class="c-ok">+4 pts</span></div>
+    <div><small>Cancelaciones</small><b>2</b><span class="c-warn">1 se cobra</span></div>
+    <div><small>Notas pendientes</small><b id="k-not">2</b><span class="c-vi">para revisar</span></div>
+   </div>
+   <div id="h-barras"></div>
+  </div>
+
+  <div class="zona" id="h-dia">
+   <div class="cab"><h2>Martes 29</h2><div class="der"><span class="chip">6 sesiones</span></div></div>
+   <div id="lista-dia"></div>
+   <div class="rot" style="margin-top:20px">Mañana · miércoles 30</div>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="chip">09:00 Diego</span><span class="chip c-warn">10:00 Lucas · sin confirmar</span><span class="chip">14:00 Paula</span><span class="chip">+3</span></div>
+  </div>
+
+  <div class="zona" id="h-mes">
+   <div class="cab"><h2>Cobros de diciembre</h2><div class="der"><span class="chip c-am" id="mes-pct">86 %</span></div></div>
+   <div class="mes"><div class="r"><svg width="150" height="150" viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" stroke="rgba(255,255,255,.1)" stroke-width="14" fill="none"/><circle id="mes-ar" cx="85" cy="85" r="70" stroke="url(#gm)" stroke-width="14" fill="none" stroke-linecap="round" transform="rotate(-90 85 85)" stroke-dasharray="439.8" stroke-dashoffset="439.8"/><defs><linearGradient id="gm" x1="0" x2="1"><stop offset="0" stop-color="#F5B66B"/><stop offset="1" stop-color="#B79CFF"/></linearGradient></defs></svg><b id="mes-v">$1,9 M</b></div>
+    <dl><dt>Esperado</dt><dd>$2,2 M</dd><dt>Falta cobrar</dt><dd class="c-bad" id="mes-falta">$312.000</dd><dt>Reintegros en trámite</dt><dd class="c-vi">4</dd></dl></div>
+  </div>
+
+  <div class="zona" id="h-alertas">
+   <div class="cab"><h2>Para resolver hoy</h2><div class="der"><span class="chip c-bad"><span class="d"></span>4</span></div></div>
+   <div class="al"><i style="background:rgba(255,138,128,.16)">💸</i><div><b>Diego debe 3 sesiones</b><span>$84.000 · última el 01/12</span></div><span class="btn wa" data-cobrar="dp">Mandar link</span></div>
+   <div class="al"><i style="background:rgba(255,200,87,.16)">⏳</i><div><b>Lucas no confirmó mañana 10:00</b><span>recordatorio enviado ayer</span></div><span class="btn">Reenviar</span></div>
+   <div class="al"><i style="background:rgba(183,156,255,.16)">📉</i><div><b>Sofía: la escala subió 2 veces</b><span>de depresión: 8 → 11 → 14</span></div><span class="btn" data-ficha="sb">Ver</span></div>
+   <div class="al"><i style="background:rgba(94,230,160,.14)">👋</i><div><b>Martín lleva 3 semanas sin turno</b><span>la IA te sugiere qué escribirle</span></div><span class="btn">Escribir</span></div>
+  </div>
+
+  <div class="zona" id="h-wa">
+   <div class="cab"><h2>Recordatorios automáticos</h2><div class="der"><span class="chip c-ok"><span class="d"></span>Activos</span></div></div>
+   <div id="wa"></div>
+  </div>
+ </section>
+
+ <!-- ============ AGENDA ============ -->
+ <section class="pant" id="pt-agenda">
+  <div class="zona" id="a-cal">
+   <div class="cab"><h2>Semana del 28/12</h2><div class="der"><span class="chip c-am"><span class="d"></span>Presencial</span><span class="chip c-vi"><span class="d"></span>Online</span><span class="chip c-ok"><span class="d"></span>Primera entrevista</span><span class="chip c-bad"><span class="d"></span>Cancelada</span></div></div>
+   <div id="grid"></div>
+  </div>
+  <div class="zona" id="a-res">
+   <div class="cab"><h2>Tu link de reservas</h2><div class="der"><span class="chip c-ok"><span class="d"></span>Público</span></div></div>
+   <div class="link">julietapaz.com/reservar<span class="btn">Copiar</span></div>
+   <p style="font-size:14.5px;color:var(--tx2);font-weight:600;margin-top:14px;line-height:1.45">Los pacientes nuevos eligen el horario de la <b style="color:var(--tx)">primera entrevista</b> y entra solo a tu agenda. Solo muestra tus huecos libres.</p>
+   <div class="rot" style="margin-top:16px">Vista del paciente · jueves 31</div>
+   <div class="slots" id="slots"><span class="x">09:00</span><span>11:00</span><span class="x">12:00</span><span>16:00</span><span id="slot-n">17:00</span><span class="x">18:00</span></div>
+   <div style="display:flex;gap:10px;margin-top:16px"><span class="btn pri" id="sim-res">Simular reserva</span></div>
+  </div>
+  <div class="zona" id="a-pol">
+   <div class="cab"><h2>Política de cancelación</h2><div class="der"><span class="chip c-ok">Firmada en el ingreso</span></div></div>
+   <p>Si se cancela con <b>menos de 24 h</b>, la sesión se cobra. Al cancelar por WhatsApp, el paciente recibe el aviso y el <b>link de pago</b>. Esta semana: <b>1 sesión cobrada</b> por cancelación tardía.</p>
+  </div>
+  <div class="zona" id="a-gc">
+   <div class="cab"><h2>Conectado</h2></div>
+   <div class="sync"><svg width="46" height="46" viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="34" rx="6" fill="#fff"/><rect x="6" y="8" width="36" height="9" rx="4" fill="#4285F4"/><text x="24" y="36" text-anchor="middle" font-family="Inter" font-weight="900" font-size="15" fill="#4285F4">31</text></svg><div><b>Google Calendar</b><span>sincroniza en los dos sentidos · hace 1 min</span></div><span class="chip c-ok" style="margin-left:auto"><span class="d"></span>OK</span></div>
+   <div class="sync" style="margin-top:12px"><img src="img/whatsapp.svg" alt="" style="width:40px;height:40px;margin:0 3px"><div><b>WhatsApp</b><span>recordatorio 24 h antes + link 10 min antes</span></div><span class="chip c-ok" style="margin-left:auto"><span class="d"></span>OK</span></div>
+  </div>
+ </section>
+
+ <!-- ============ PACIENTES ============ -->
+ <section class="pant" id="pt-pacientes">
+  <div class="zona" id="p-lista">
+   <div class="cab"><h2>Pacientes</h2><div class="der"><span class="chip">26 activos</span></div></div>
+   <div class="busca"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Buscar por nombre…</div>
+   <div id="lista-pac"></div>
+  </div>
+  <div class="zona" id="p-ficha">
+   <img class="cuad" src="img-psico/cuaderno.png" alt="">
+   <div class="f-h"><div class="av" id="f-av">ML</div><div><b id="f-nom">Mariana López</b><span id="f-sub">29 años · ansiedad · sesión 12 · en tratamiento desde 08/2026</span></div></div>
+   <div class="tabs" id="tabs"><span data-t="resumen" class="on">Resumen</span><span data-t="notas">Notas de sesión</span><span data-t="evolucion">Evolución</span><span data-t="pagos">Pagos</span><span data-t="docs">Documentos</span></div>
+
+   <div class="tab on" id="t-resumen"><div class="g3">
+    <div class="caja"><h3>Datos</h3><div class="dato"><span>Cobertura</span><b>Prepaga · reintegro</b></div><div class="dato"><span>Honorario</span><b>$28.000</b></div><div class="dato"><span>Frecuencia</span><b>Semanal · mar 15 h</b></div><div class="dato"><span>Modalidad</span><b>Online</b></div><div class="dato"><span>Emergencia</span><b>Ana (madre)</b></div></div>
+    <div class="caja"><h3>Motivo y objetivos</h3><p>Crisis de ansiedad antes de reuniones de trabajo. Le cuesta dormir.</p><ul style="margin-top:10px"><li><span class="c-ok">✓</span> Dormir 7 h, 5 noches</li><li><span class="c-ok">✓</span> Ir a la entrevista laboral</li><li><span class="c-am">○</span> Poner límites en la familia</li></ul></div>
+    <div class="caja"><h3>Consentimientos</h3><ul><li><span class="c-ok">✓</span> Tratamiento · firmado 08/2026</li><li><span class="c-ok">✓</span> Uso de asistente IA en notas</li><li><span class="c-ok">✓</span> Política de cancelación</li></ul><h3 style="margin-top:18px">Psiquiatra tratante</h3><p><b>Dr. Ramiro Gil</b> · indica sertralina 50 mg. Próximo control: 15/01.</p><p style="font-size:13px;color:var(--mu);margin-top:6px">Dato informativo: la indicación es del psiquiatra.</p></div>
+   </div>
+   <div class="caja" style="margin-top:14px"><h3>✦ Resumen de la IA · últimas 4 sesiones</h3><p>Viene <b>sosteniendo el sueño</b> y bajó la ansiedad anticipatoria. Fue a la entrevista aunque tuvo miedo. Aparece un tema nuevo: <b>la relación con su hermana</b>. Pendiente: retomar los límites en la familia.</p></div>
+   <div class="g3" style="margin-top:14px">
+    <div class="caja"><h3>Próximas sesiones</h3><div class="dato"><span>Mar 05/01 · 15:00</span><b class="c-ok">✓ agendada</b></div><div class="dato"><span>Mar 12/01 · 15:00</span><b>recurrente</b></div><div class="dato"><span>Mar 19/01 · 15:00</span><b>recurrente</b></div></div>
+    <div class="caja"><h3>Último cuestionario</h3><p><b style="font-size:40px;letter-spacing:-1.5px">9</b> <span class="chip c-warn" style="margin-left:6px">GAD-7 · leve</span></p><p style="margin-top:6px"><span class="c-ok">▼ 5 puntos</span> desde la sesión 6</p></div>
+    <div class="caja"><h3>Pagos</h3><p><b style="font-size:24px">Al día</b></p><p style="margin-top:6px">Paga con Mercado Pago. Reintegro de diciembre <b>presentado</b> a la prepaga.</p></div>
+   </div></div>
+
+   <div class="tab" id="t-notas">
+    <div style="display:flex;gap:12px;align-items:center"><span class="btn vi" id="dictar">🎙 Dictar nota de hoy</span><div id="onda"></div><span id="dict-t" style="font-size:14px;color:var(--mu);font-weight:600">Hablá 1 minuto. La IA la ordena y vos la revisás.</span></div>
+    <div id="notas"></div>
+    <div class="caja" style="margin-top:12px"><h3>✦ Temas que se repiten</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip c-vi">ansiedad en el trabajo · 7 sesiones</span><span class="chip c-am">sueño · 5</span><span class="chip">familia · 4</span><span class="chip">hermana · 2 (nuevo)</span><span class="chip">autoexigencia · 3</span></div></div>
+   </div>
+
+   <div class="tab" id="t-evolucion">
+    <div style="display:flex;gap:14px"><div class="caja" style="flex:1"><h3>Ansiedad · GAD-7</h3><svg id="ev-gad" width="640" height="470"></svg></div><div class="caja" style="flex:1"><h3>Depresión · PHQ-9</h3><svg id="ev-phq" width="640" height="470"></svg></div></div>
+    <div class="caja" style="margin-top:14px;display:flex;align-items:center;gap:16px"><img src="img/whatsapp.svg" style="width:34px" alt=""><p style="flex:1">El cuestionario le llega por WhatsApp <b>el lunes antes de la sesión</b> y el puntaje entra solo. Último: <b>GAD-7 = 9</b> (leve), PHQ-9 = 6.</p><span class="btn wa" id="env-esc">Enviar ahora</span></div>
+   </div>
+
+   <div class="tab" id="t-pagos"><div id="pagos"></div></div>
+
+   <div class="tab" id="t-docs"><div class="g3">
+    <div class="caja"><h3>Consentimiento informado</h3><p>PDF firmado · 08/2026</p><span class="btn" style="margin-top:14px">Ver</span></div>
+    <div class="caja"><h3>Historia clínica</h3><p>El paciente es el titular y se conserva <b>10 años</b> (Ley 26.529).</p><span class="btn" style="margin-top:14px">⬇ Exportar PDF</span></div>
+    <div class="caja"><h3>✦ Informe de evolución</h3><p>Borrador para la prepaga o el psiquiatra, con notas y escalas. <b>Vos lo revisás</b> antes de mandarlo.</p><span class="btn vi" style="margin-top:14px">Generar borrador</span></div>
+   </div></div>
+  </div>
+ </section>
+
+ <!-- ============ COBROS ============ -->
+ <section class="pant" id="pt-cobros">
+  <div class="zona" id="c-kp">
+   <div><small>Cobrado en diciembre</small><b id="c-cob">$1.888.000</b><span class="c-ok" id="c-pct">86 % de lo esperado</span></div>
+   <div><small>Falta cobrar</small><b class="c-bad" id="c-falta" style="font-size:76px;opacity:1;line-height:1">$312.000</b><span style="color:var(--mu)" id="c-falta-n">3 pacientes</span></div>
+   <div><small>Reintegros en trámite</small><b class="c-vi">4</b><span style="color:var(--mu)">$112.000 de tus pacientes</span></div>
+   <div><small>Cancelaciones cobradas</small><b>2</b><span class="c-ok">$56.000 que antes perdías</span></div>
+  </div>
+  <div class="zona" id="c-pend">
+   <div class="cab"><h2>Por cobrar</h2><div class="der"><span class="btn wa" id="cob-todos">Mandar link a todos</span></div></div>
+   <div id="pend"></div>
+  </div>
+  <div class="zona" id="c-rei">
+   <div class="cab"><h2>Facturas y reintegros</h2><div class="der"><span class="chip">Factura C · con CAE</span></div></div>
+   <div id="rei"></div>
+  </div>
+ </section>
+</div></div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const T0 = performance.now(), ahora = () => (performance.now() - T0) / 1000;
+  const ease = (x) => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
+  const plata = (n) => '$' + Math.round(n).toLocaleString('es-AR');
+  const COL = { ml: ['#DCCFFF', '#B79CFF'], lf: ['#FFDDB0', '#F5B66B'], sb: ['#C8F7DD', '#5EE6A0'], jr: ['#FFD0CB', '#FF8A80'], vr: ['#D2E4FF', '#8EB4FF'], dp: ['#FFE9A8', '#FFC857'], mc: ['#E6D5C9', '#C9A27A'], cs: ['#F5D0FF', '#D69CFF'] };
+  const av = (id, n, s = 42) => `<div class="av" style="width:${s}px;height:${s}px;background:linear-gradient(135deg,${COL[id][0]},${COL[id][1]})">${n}</div>`;
+  const PAC = [
+    { id: 'ml', ini: 'ML', nom: 'Mariana López', sub: '29 años · ansiedad · sesión 12', cob: 'Prepaga', mod: 'Online', deu: 0 },
+    { id: 'lf', ini: 'LF', nom: 'Lucas Ferreyra', sub: '34 años · duelo · sesión 7', cob: 'Particular', mod: 'Presencial', deu: 0 },
+    { id: 'sb', ini: 'SB', nom: 'Sofía Benítez', sub: '41 años · depresión · sesión 20', cob: 'Obra social', mod: 'Presencial', deu: 0 },
+    { id: 'jr', ini: 'JR', nom: 'Joaquín Ruiz', sub: '25 años · ansiedad social · sesión 4', cob: 'Particular', mod: 'Online', deu: 56000 },
+    { id: 'vr', ini: 'VR', nom: 'Valentina Ríos', sub: '38 años · estrés laboral · sesión 15', cob: 'Prepaga', mod: 'Online', deu: 0 },
+    { id: 'dp', ini: 'DP', nom: 'Diego Paredes', sub: '45 años · pareja · sesión 9', cob: 'Particular', mod: 'Presencial', deu: 84000 },
+    { id: 'mc', ini: 'MC', nom: 'Martín Correa', sub: '31 años · ansiedad · sin turno hace 3 sem.', cob: 'Particular', mod: 'Online', deu: 0 },
+    { id: 'cs', ini: 'CS', nom: 'Camila Sosa', sub: '27 años · autoestima · sesión 6', cob: 'Prepaga', mod: 'Online', deu: 168000 },
+  ];
+  // estado que se guarda
+  const KEY = 'sesion-demo-v1';
+  if (/reset/.test(location.search)) localStorage.removeItem(KEY);
+  const E = Object.assign({ reserva: false, pagos: {}, notas: [] }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+  const guardar = () => localStorage.setItem(KEY, JSON.stringify(E));
+  const deuda = (p) => E.pagos[p.id] ? 0 : p.deu;
+
+  // ---------- navegación ----------
+  let pant = 'hoy';
+  function ir(p) {
+    pant = p; $$('#nav span').forEach((s) => s.classList.toggle('on', s.dataset.p === p));
+    $$('.pant').forEach((s) => s.classList.toggle('on', s.id === 'pt-' + p));
+    if (p === 'hoy') animHoy(); if (p === 'agenda') pintarAgenda(); if (p === 'cobros') pintarCobros(); if (p === 'pacientes') ficha(fsel);
+  }
+  $$('#nav span').forEach((s) => s.addEventListener('click', () => ir(s.dataset.p)));
+
+  // ---------- HOY ----------
+  const DIA = [['09:00', 'vr', 'Valentina Ríos', 'Online · sesión 15', 'hecha', '✓ Nota lista'], ['10:00', 'lf', 'Lucas Ferreyra', 'Presencial · sesión 7', 'hecha', '✓ Pagó'], ['11:00', 'jr', 'Joaquín Ruiz', 'Canceló a las 9:40', 'tarde', '<span class="chip c-bad">Se cobra</span>'], ['hueco'], ['15:00', 'ml', 'Mariana López', 'Online · sesión 12', 'prox', '<span class="chip c-am">en 18 min</span>'], ['16:00', 'sb', 'Sofía Benítez', 'Presencial · sesión 20', '', '<span class="chip c-ok">✓ Confirmó</span>'], ['18:00', 'cs', 'Camila Sosa', 'Online · sesión 6', '', '<span class="chip c-ok">✓ Confirmó</span>']];
+  $('#lista-dia').innerHTML = DIA.map((d) => d[0] === 'hueco'
+    ? `<div class="hueco"><img id="esfera" src="img-psico/esfera.jpg" alt=""><div><b>12:00 – 15:00 · libre</b><span>Tenés 10 minutos para vos. Respirá.</span><div class="mono" id="resp-t2" style="font-size:14px;color:var(--vi2);margin-top:6px">Inhalá…</div></div></div>`
+    : `<div class="ses ${d[4]}" data-ficha="${d[1]}"><span class="hh">${d[0]}</span>${av(d[1], d[2].split(' ').map((x) => x[0]).join(''))}<div><b>${d[2]}</b><span>${d[3]}</span></div><span class="es">${d[5].startsWith('<') ? d[5] : `<span class="chip c-ok">${d[5]}</span>`}</span></div>`).join('');
+  const BAR = [['LUN', 6], ['MAR', 6], ['MIÉ', 6], ['JUE', 5], ['VIE', 0]];
+  $('#h-barras').innerHTML = BAR.map(([d, n], i) => `<div><b style="display:block;font-size:18px;font-weight:900;margin-bottom:6px">${n}</b><i style="height:0;${i === 1 ? 'background:var(--am)' : 'opacity:.45'}"></i><small>${d}${i === 1 ? ' · hoy' : i === 4 ? ' · feriado' : ''}</small></div>`).join('');
+  const WA = [['<b>Lucas</b> · "Confirmo mañana 10 h 👍"', 'recordatorio de 24 h · 14:12'], ['<b>Sofía</b> · confirmó la sesión de las 16:00', 'respuesta automática · 13:40'], ];
+  let tHoy = 0;
+  function animHoy() {
+    tHoy = ahora();
+    setTimeout(() => $$('#h-barras i').forEach((b, i) => b.style.height = BAR[i][1] / 6 * 104 + 'px'), 300);
+    $('#wa').innerHTML = WA.map(([a, b]) => `<div class="wam"><img src="img/whatsapp.svg" alt=""><div><p>${a}</p><small>${b}</small></div></div>`).join('');
+    $$('#wa .wam').forEach((w, i) => setTimeout(() => w.classList.add('ver'), 900 + i * 1400));
+  }
+  // ---------- AGENDA ----------
+  const H0 = 9, H1 = 20, DIAS = [['LUN', '28/12'], ['MAR', '29/12'], ['MIÉ', '30/12'], ['JUE', '31/12'], ['VIE', '01/01 · feriado']];
+  const BLQ = [[1, 9, 'vr', 'Valentina R.', 'onl'], [1, 10, 'lf', 'Lucas F.', 'pre'], [1, 11, 'jr', 'Joaquín R.', 'can', 'canceló · se cobra'], [1, 15, 'ml', 'Mariana L.', 'onl'], [1, 16, 'sb', 'Sofía B.', 'pre'], [1, 18, 'cs', 'Camila S.', 'onl'],
+    [2, 9, 'dp', 'Diego P.', 'pre'], [2, 10, 'lf', 'Lucas F.', 'pre', 'sin confirmar'], [2, 14, 'vr', 'Paula M.', 'onl'], [2, 17, 'mc', 'Bruno T.', 'onl'], [2, 18, 'cs', 'Elena V.', 'pre'], [2, 19, 'ml', 'Nicolás A.', 'onl'],
+    [0, 10, 'sb', 'Rocío G.', 'pre'], [0, 11, 'jr', 'Federico L.', 'onl'], [0, 12, 'vr', 'Inés C.', 'pre'], [0, 13, 'cs', 'Ramiro B.', 'onl'], [3, 13, 'lf', 'Ana Q.', 'onl'], [0, 15, 'dp', 'Hernán S.', 'onl'], [0, 16, 'lf', 'Agustina P.', 'pre'],
+    [3, 9, 'cs', 'Julia R.', 'onl'], [3, 12, 'ml', 'Pedro N.', 'pre'], [3, 18, 'sb', 'Lucía M.', 'onl']];
+  function pintarAgenda(nueva) {
+    const W = 1312, Hh = 842, x0 = 56, cw = (W - x0) / 5, rh = (Hh - 50) / (H1 - H0), y = (h) => 50 + (h - H0) * rh;
+    let g = DIAS.map(([d, f], i) => `<div class="col-h ${i === 1 ? 'hoy' : ''}" style="left:${x0 + i * cw}px;width:${cw}px">${d}<small>${f}</small></div>`).join('');
+    for (let h = H0; h <= H1; h++) g += `<div class="fila" style="top:${y(h)}px"><small>${String(h).padStart(2, '0')}</small></div>`;
+    const todos = BLQ.concat(E.reserva || nueva ? [[3, 17, 'sb', 'Primera entrevista', 'nue', 'Carla M. · reservó online']] : []);
+    g += todos.map(([d, h, id, n, c, s], i) => `<div class="blq ${c}" ${i === todos.length - 1 && nueva ? 'id="b-nueva"' : ''} data-ficha="${['ml', 'lf', 'sb', 'jr', 'dp', 'cs', 'vr', 'mc'].includes(id) && d === 1 ? id : ''}" style="left:${x0 + d * cw + 4}px;top:${y(h) + 3}px;width:${cw - 8}px;height:${rh - 6}px"><b>${n}</b><span>${String(h).padStart(2, '0')}:00 · ${s || (c === 'onl' ? 'online' : 'presencial')}</span></div>`).join('');
+    g += `<div id="ahora" style="left:${x0 + cw}px;width:${cw}px;top:${y(14.7)}px"></div><div style="position:absolute;left:${x0 + 4 * cw + 4}px;top:54px;width:${cw - 8}px;bottom:0;border-radius:14px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 10px,transparent 10px 20px);display:grid;place-items:center;font:800 15px Inter;color:var(--mu)">Año nuevo · sin turnos</div>`;
+    $('#grid').innerHTML = g;
+    $('#slot-n').classList.toggle('x', !!E.reserva);
+    if (nueva) { const b = $('#b-nueva'); b.style.transform = 'scale(.6)'; b.style.opacity = 0; requestAnimationFrame(() => { b.style.transition = 'transform .6s cubic-bezier(.3,1.6,.5,1),opacity .4s'; b.style.transform = 'scale(1)'; b.style.opacity = 1; }); }
+  }
+  function reservar() {
+    if (E.reserva) return; ir('agenda');
+    const s = $('#slot-n'); setTimeout(() => s.classList.add('sel'), 500);
+    setTimeout(() => { E.reserva = true; guardar(); s.classList.remove('sel'); pintarAgenda(true); }, 1600);
+  }
+  $('#sim-res').addEventListener('click', reservar);
+
+  // ---------- PACIENTES ----------
+  let fsel = 'ml';
+  function lista() {
+    $('#lista-pac').innerHTML = PAC.map((p) => `<div class="pac ${p.id === fsel ? 'sel' : ''}" data-ficha="${p.id}">${av(p.id, p.ini, 44)}<div><b>${p.nom}</b><span>${p.sub.split(' · ').slice(1).join(' · ')}</span></div><div class="der">${deuda(p) ? `<span class="chip c-bad">debe ${plata(deuda(p))}</span>` : p.id === 'mc' ? '<span class="chip c-warn">3 sem.</span>' : p.id === 'sb' ? '<span class="chip c-vi">escala ↑</span>' : ''}</div></div>`).join('');
+  }
+  const GAD = { ml: [14, 13, 13, 12, 11, 10, 9], sb: [9, 9, 8, 8, 9, 10, 11], def: [12, 11, 11, 10, 9, 9, 8] };
+  const PHQ = { ml: [9, 9, 8, 8, 7, 6, 6], sb: [8, 8, 7, 8, 8, 11, 14], def: [10, 9, 9, 8, 8, 7, 7] };
+  function grafico(sel, vals, max, bandas) {
+    const W = 640, H = 390, sx = (i) => 34 + i / (vals.length - 1) * (W - 50), sy = (v) => 10 + H - v / max * H;
+    let g = bandas.map(([a, b, c, t]) => `<rect x="34" y="${sy(b)}" width="${W - 50}" height="${sy(a) - sy(b)}" fill="${c}" opacity=".12"/><text x="44" y="${sy(b) + 20}" font-family="Mono" font-size="14" fill="${c}">${t}</text>`).join('');
+    vals.forEach((_, i) => g += `<text x="${sx(i)}" y="${H + 34}" text-anchor="middle" font-family="Mono" font-size="13" fill="#9A90A0">S${6 + i}</text>`);
+    const pts = vals.map((v, i) => [sx(i), sy(v)]);
+    g += `<path class="trazo" d="M${pts.map((p) => p.join(' ')).join(' L')}" stroke="url(#gt)" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+    pts.forEach((p, i) => g += `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 7 : 4}" fill="${i === pts.length - 1 ? '#F5B66B' : '#140C18'}" stroke="#F5B66B" stroke-width="2"/>${i === pts.length - 1 ? `<text x="${p[0]}" y="${p[1] - 18}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="24" fill="#F6F1EC">${vals[i]}</text>` : ''}`);
+    $(sel).innerHTML = `<defs><linearGradient id="gt" x1="0" x2="1"><stop offset="0" stop-color="#B79CFF"/><stop offset="1" stop-color="#F5B66B"/></linearGradient></defs>` + g;
+    const tr = $(sel + ' .trazo'); tr.style.transition = 'none'; requestAnimationFrame(() => { tr.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.3,.7,.2,1)'; tr.style.strokeDashoffset = 0; });
+  }
+  const NOTAS0 = [['08/12 · sesión 9', 'Psicoeducación sobre ansiedad: qué pasa en el cuerpo antes de una reunión. Practicamos <b>respiración 4-6</b>. Le sirvió.'], ['01/12 · sesión 8', 'Llega cansada, durmió mal toda la semana. Revisamos rutina de sueño: <b>pantallas hasta tarde</b>. Acordamos cortar a las 23 h.']];
+  const NOTAS = [['22/12 · sesión 11', 'Trabajamos la <b>entrevista laboral</b> del jueves: ensayamos qué decir si se traba. Dice que duerme mejor. <b>Para retomar:</b> la discusión con su hermana.'], ['15/12 · sesión 10', 'Registro de pensamientos antes de reuniones. Identifica "voy a quedar en ridículo" como el más frecuente. Bajó la intensidad de 8 a 5.']];
+  function pintarNotas() { $('#notas').innerHTML = E.notas.concat(NOTAS, NOTAS0).map(([h, p], i) => `<div class="nota ${h.includes('borrador') ? 'bor' : ''}"><div class="nh">${h.includes('borrador') ? '<span class="chip c-vi">✦ Ordenada por IA · revisada</span>' : ''}<span>${h.replace(' · borrador', '')}</span></div><p>${p}</p></div>`).join(''); }
+  function pintarPagos() {
+    const p = PAC.find((x) => x.id === fsel), ses = [['22/12', 'Sesión 11', true], ['15/12', 'Sesión 10', true], ['08/12', 'Sesión 9', true], ['01/12', 'Sesión 8', true]];
+    const n = deuda(p) / 28000; ses.forEach((s, i) => { if (i < n) s[2] = false; });
+    $('#pagos').innerHTML = ses.map(([f, s, ok]) => `<div class="fil ${ok ? 'pagado' : ''}"><div><b>${s} · ${f}</b><span>${ok ? 'Mercado Pago · factura C emitida' : 'pendiente'}</span></div><span class="m ${ok ? 'c-ok' : 'c-bad'}">${ok ? '✓ $28.000' : '$28.000'}</span></div>`).join('') + (deuda(p) ? `<div style="margin-top:16px"><span class="btn wa" data-cobrar="${p.id}">Mandar link de pago por WhatsApp</span></div>` : '');
+  }
+  let tab = 'resumen';
+  function verTab(t) { tab = t; $$('#tabs span').forEach((s) => s.classList.toggle('on', s.dataset.t === t)); $$('.tab').forEach((s) => s.classList.toggle('on', s.id === 't-' + t)); if (t === 'evolucion') { grafico('#ev-gad', GAD[fsel] || GAD.def, 21, [[0, 4.5, '#5EE6A0', 'mínima'], [4.5, 9.5, '#FFC857', 'leve'], [9.5, 21, '#FF8A80', 'moderada o más']]); grafico('#ev-phq', PHQ[fsel] || PHQ.def, 27, [[0, 4.5, '#5EE6A0', 'mínima'], [4.5, 9.5, '#FFC857', 'leve'], [9.5, 27, '#FF8A80', 'moderada o más']]); } if (t === 'notas') pintarNotas(); if (t === 'pagos') pintarPagos(); }
+  $$('#tabs span').forEach((s) => s.addEventListener('click', () => verTab(s.dataset.t)));
+  function ficha(id, t) {
+    fsel = id; const p = PAC.find((x) => x.id === id); lista();
+    $('#f-av').outerHTML = av(id, p.ini, 84).replace('class="av"', 'class="av" id="f-av"'); $('#f-nom').textContent = p.nom; $('#f-sub').textContent = p.sub + ' · ' + p.mod + ' · ' + p.cob;
+    verTab(t || tab);
+  }
+  document.addEventListener('click', (e) => { const f = e.target.closest('[data-ficha]'); if (f && f.dataset.ficha) { ir('pacientes'); ficha(f.dataset.ficha, f.dataset.ficha === 'sb' ? 'evolucion' : 'resumen'); } });
+  $('#abrir-ficha').addEventListener('click', () => { ir('pacientes'); ficha('ml', 'resumen'); });
+
+  // dictar nota
+  let dictando = false;
+  function dictar() {
+    if (dictando) return; dictando = true; ir('pacientes'); ficha('ml', 'notas');
+    $('#onda').innerHTML = Array.from({ length: 26 }, () => '<i></i>').join(''); $('#dict-t').textContent = 'Escuchando… 0:42';
+    const t0 = ahora(), id = setInterval(() => { const t = ahora() - t0; $$('#onda i').forEach((b, i) => b.style.height = 8 + Math.abs(Math.sin(t * 9 + i * .7) * Math.sin(t * 3 + i)) * 36 + 'px'); if (t > 3) { clearInterval(id); $$('#onda i').forEach((b) => b.style.height = '8px'); $('#dict-t').textContent = '✦ Ordenando…'; setTimeout(fin, 900); } }, 50);
+    function fin() {
+      const txt = '<b>Qué se trabajó:</b> cómo le fue en la entrevista (fue, aunque tuvo miedo). <b>Observé:</b> menos ansiedad anticipatoria, buen sueño. <b>Tema nuevo:</b> la relación con su hermana. <b>Para retomar:</b> límites en la familia.';
+      E.notas = [['29/12 · sesión 12 · borrador', txt]]; guardar(); pintarNotas(); $('#dict-t').textContent = 'Revisala y guardala. Solo la ves vos.'; $('#k-not').textContent = '1'; dictando = false;
+    }
+  }
+  $('#dictar').addEventListener('click', dictar);
+  $('#env-esc').addEventListener('click', (e) => { e.target.textContent = '✓ Enviado'; e.target.classList.remove('wa'); e.target.classList.add('ok'); });
+
+  // ---------- COBROS ----------
+  const REI = [['ml', 'Mariana López', 'Diciembre · 4 sesiones', 3, '$112.000'], ['vr', 'Valentina Ríos', 'Diciembre · 4 sesiones', 2, '$112.000'], ['cs', 'Camila Sosa', 'Noviembre · 4 sesiones', 4, '$112.000'], ['sb', 'Sofía Benítez', 'Obra social · diciembre', 1, '$96.000']];
+  const PASOS = ['Factura emitida', 'Enviada al paciente', 'Presentada', 'Reintegrada'];
+  function pintarCobros() {
+    const pend = PAC.filter((p) => p.deu);
+    $('#pend').innerHTML = pend.map((p) => `<div class="fil ${deuda(p) ? '' : 'pagado'}" id="fp-${p.id}">${av(p.id, p.ini)}<div><b>${p.nom}</b><span>${deuda(p) ? `${p.deu / 28000} sesiones · ${p.id === 'jr' ? 'incluye 1 cancelación tardía' : 'última el 01/12'}` : 'Pagó con Mercado Pago · factura C emitida'}</span></div><span class="m ${deuda(p) ? 'c-bad' : 'c-ok'}">${deuda(p) ? plata(p.deu) : '✓ ' + plata(p.deu)}</span>${deuda(p) ? `<span class="btn wa" data-cobrar="${p.id}">Mandar link</span>` : ''}</div>`).join('')
+      + `<div class="caja" style="margin-top:16px"><h3>Ingresos · últimos 6 meses</h3><div style="display:flex;gap:18px;align-items:flex-end;height:150px;margin-top:8px">${[['JUL', 1.6], ['AGO', 1.7], ['SEP', 1.9], ['OCT', 1.8], ['NOV', 2.0], ['DIC', cobT() / 1e6]].map(([m, v], i) => `<div style="flex:1;text-align:center"><b style="font-size:14px;font-weight:800">${v.toLocaleString('es-AR', { maximumFractionDigits: 1 })} M</b><i style="display:block;margin:6px auto 0;width:46%;height:${v / 2.2 * 100}px;border-radius:9px;background:linear-gradient(180deg,${i === 5 ? '#F5B66B' : '#B79CFF'},rgba(183,156,255,.12))"></i><small class="mono" style="display:block;font-size:13px;color:var(--mu);margin-top:6px">${m}</small></div>`).join('')}</div></div><div class="caja" style="margin-top:14px"><h3>Cómo funciona</h3><p>El link de <b>Mercado Pago</b> va por WhatsApp con el detalle de las sesiones. Cuando pagan, se emite la <b>factura C</b> y se marca solo.</p></div>`;
+    $('#rei').innerHTML = REI.map(([id, n, s, k, m]) => `<div class="fil">${av(id, n.split(' ').map((x) => x[0]).join(''))}<div style="flex:1"><b>${n}</b><span>${s} · ${PASOS[k - 1]}</span><div class="est-r">${PASOS.map((_, i) => `<i class="${i < k ? 'on' : ''}"></i>`).join('')}</div></div><span class="m">${m}</span></div>`).join('')
+      + `<div class="caja" style="margin-top:16px"><h3>Reintegros</h3><p>Cada factura queda lista para que el paciente pida el <b>reintegro a su prepaga</b>. Ves en qué paso está cada una.</p></div>`;
+    totales();
+  }
+  const cobT = () => 2200000 - PAC.reduce((a, p) => a + deuda(p), 0);
+  function totales() {
+    const falta = PAC.reduce((a, p) => a + deuda(p), 0), cob = 2200000 - falta;
+    $('#c-falta').textContent = plata(falta); $('#c-falta').className = falta ? 'c-bad' : 'c-ok'; $('#c-pct').textContent = Math.round(cob / 22000) + ' % de lo esperado'; $('#cob-todos').style.display = falta ? '' : 'none'; $('#c-cob').textContent = plata(cob); $('#c-falta-n').textContent = PAC.filter((p) => deuda(p)).length + ' pacientes';
+    $('#mes-falta').textContent = plata(falta); $('#mes-v').textContent = '$' + (cob / 1e6).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + ' M';
+    $('#mes-pct').textContent = Math.round(cob / 22000) + ' %'; $('#nav-deuda').textContent = PAC.filter((p) => deuda(p)).length; $('#nav-deuda').style.display = falta ? '' : 'none';
+    $('#mes-ar').style.transition = 'stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)'; $('#mes-ar').setAttribute('stroke-dashoffset', 439.8 * (1 - cob / 2200000));
+  }
+  function cobrar(id) {
+    const b = document.querySelector(`[data-cobrar="${id}"]`); if (b) { b.textContent = 'Enviado ✓'; b.classList.remove('wa'); }
+    setTimeout(() => { E.pagos[id] = true; guardar(); if (pant === 'cobros') pintarCobros(); else totales(); if (pant === 'pacientes') { lista(); if (tab === 'pagos') pintarPagos(); } const f = $('#fp-' + id); if (f) { f.style.boxShadow = '0 0 0 2px #5EE6A0,0 0 30px -6px #5EE6A0'; setTimeout(() => f.style.boxShadow = '', 1600); } }, 1500);
+  }
+  document.addEventListener('click', (e) => { const c = e.target.closest('[data-cobrar]'); if (c) cobrar(c.dataset.cobrar); });
+  $('#cob-todos').addEventListener('click', () => PAC.filter((p) => deuda(p)).forEach((p, i) => setTimeout(() => cobrar(p.id), i * 700)));
+
+  // ---------- lluvia y respiración ----------
+  const cv = $('#gotas'), cx = cv.getContext('2d'), G = Array.from({ length: 70 }, () => ({ x: Math.random() * 1920, y: Math.random() * 1080, v: .4 + Math.random() * 1.6, r: 1 + Math.random() * 2.6 }));
+  function cuadro() {
+    const t = ahora();
+    cx.clearRect(0, 0, 1920, 1080);
+    G.forEach((g) => { g.y += g.v * (g.r > 2.4 ? 1.8 : .5); if (g.y > 1090) { g.y = -10; g.x = Math.random() * 1920; }
+      cx.beginPath(); cx.ellipse(g.x, g.y, g.r, g.r * 1.4, 0, 0, 6.28); cx.fillStyle = 'rgba(255,240,225,.22)'; cx.fill();
+      if (g.r > 2.4) { cx.beginPath(); cx.moveTo(g.x, g.y - 2); cx.lineTo(g.x, g.y - 26); cx.strokeStyle = 'rgba(255,240,225,.08)'; cx.lineWidth = 1.5; cx.stroke(); } });
+    $('#fondo img').style.transform = `translate(${Math.sin(t * .07) * 14}px, ${Math.cos(t * .05) * 8}px) scale(1.02)`;
+    const es = $('#esfera'); if (es) { const r = (Math.sin(t * 2 * Math.PI / 8) + 1) / 2; es.style.transform = `scale(${.78 + r * .32})`; es.style.filter = `hue-rotate(${t * 12}deg)`; $('#resp-t2').textContent = Math.cos(t * 2 * Math.PI / 8) > 0 ? 'Inhalá…' : 'Exhalá…'; }
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+
+  // ---------- IA ----------
+  const escribir = (nodo, txt, cps) => new Promise((r) => { let i = 0; const f = () => { nodo.innerHTML = txt.slice(0, ++i) + '<span class="cursor"></span>'; i < txt.length ? setTimeout(f, 1000 / cps) : (nodo.textContent = txt, r()); }; f(); });
+  window.demo = {
+    menu() { const o = ['hoy', 'agenda', 'pacientes', 'cobros']; ir(o[(o.indexOf(pant) + 1) % 4]); },
+    lead: reservar, tocar: dictar,
+    simular() { ir('cobros'); setTimeout(() => $('#cob-todos').click(), 900); },
+    async preguntar(p = '¿Quién me debe y cuánto?', r = 'Te deben <b>$308.000</b> entre 3 pacientes: <b>Camila</b> $168.000 (6 sesiones), <b>Diego</b> $84.000 (3 sesiones) y <b>Joaquín</b> $56.000 (incluye la cancelación de hoy). ¿Les mando el link de Mercado Pago por WhatsApp?') {
+      await escribir($('#preg-t'), p, 22);
+      setTimeout(() => { const rs = $('#resp'), rt = $('#resp-t'); rt.innerHTML = ''; rs.classList.add('ver'); setTimeout(() => escribir(rt, r.replace(/<\/?b>/g, ''), 50).then(() => { rt.innerHTML = r; }), 300); }, 400);
+    },
+    cerrar() { $('#resp').classList.remove('ver'); },
+  };
+  $('#preg').addEventListener('click', () => { if (!$('#resp').classList.contains('ver')) demo.preguntar(); else demo.cerrar(); });
+  const ajustar = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#lienzo').style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', ajustar); ajustar();
+  lista(); totales(); animHoy();
+})();
+</script>
+<script src="../comun/atajos.js"></script>
+</body></html>
